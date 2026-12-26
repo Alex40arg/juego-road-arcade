@@ -1,4 +1,4 @@
-// Version: v0.2
+// Version: v0.2.1
 "use strict";
 
 const Road = (() => {
@@ -29,12 +29,17 @@ const Road = (() => {
     ]],
     ["Controles", [
       ["device", "Dispositivo activo", "dispositivo", "mouse", { mouse: "Mouse", keyboard: "Teclado", gamepad: "Gamepad" }],
-      ["lateral", "Velocidad lateral máxima", "px/s", 1500, 100, 2500, 10],
+      ["mouseSpeed", "Velocidad máxima del mouse", "px/s", 1500, 100, 2500, 10],
       ["smoothing", "Suavizado del mouse", "ms", 80, 0, 600, 5],
-      ["keyResponse", "Respuesta de dirección del teclado", "ms", 100, 5, 500, 5],
-      ["keyRelease", "Retorno al soltar la tecla", "ms", 65, 5, 500, 5],
+      ["keySpeed", "Velocidad máxima del teclado", "px/s", 1500, 100, 2500, 10],
+      ["keyResponse", "Respuesta de dirección del teclado", "ms", 180, 5, 500, 5],
+      ["keyRelease", "Desaceleración al soltar la tecla", "ms", 50, 5, 500, 5],
+      ["stickSpeed", "Velocidad máxima del stick", "px/s", 1500, 100, 2500, 10],
       ["sensitivity", "Sensibilidad del stick", "%", 100, 10, 250, 5],
-      ["deadzone", "Zona muerta del stick", "%", 15, 0, 80, 1]
+      ["deadzone", "Zona muerta del stick", "%", 15, 0, 80, 1],
+      ["padSpeed", "Velocidad máxima del D-pad", "px/s", 600, 100, 2500, 10],
+      ["padResponse", "Respuesta de dirección del D-pad", "ms", 100, 5, 500, 5],
+      ["padRelease", "Desaceleración al soltar el D-pad", "ms", 50, 5, 500, 5]
     ]],
     ["Efectos visuales", [
       ["tilt", "Inclinación", "estado", "on", { on: "Habilitada", off: "Deshabilitada" }],
@@ -91,5 +96,5 @@ const Road = (() => {
   }
 
   return { groups, fields, defaults, screen, layout, dimensions, randomSequence, speedOrders,
-    version: "v0.2", schema: 2 };
+    version: "v0.2.1", schema: 3 };
 })();

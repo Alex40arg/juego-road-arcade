@@ -1,4 +1,4 @@
-# Road Arcade · v0.2
+# Road Arcade · v0.2.1
 
 Prototipo de conducción cenital para evaluar la composición de La Pradera. Funciona sin conexión, instalación ni compilación.
 
@@ -15,6 +15,8 @@ Prototipo de conducción cenital para evaluar la composición de La Pradera. Fun
 | Gamepad estándar | Stick izquierdo o cruceta | RT / R2 | LT / L2 |
 
 Para probar el mouse, girá con cada botón presionado y luego con ambos. El freno tiene prioridad. Al salir del Canvas se limpian los botones. Con el teclado, mantené una dirección, invertí el sentido y soltá las teclas. Al pausar, perder el foco o cambiar de dispositivo, soltá los controles y volvé a accionarlos.
+
+En **F2 → Controles** desplegá la subsección de cada dirección para ajustar sus valores por separado. Gamepad habilita stick y D-pad a la vez. Probá pulsaciones cortas y sostenidas de la cruceta. Si mantenés el stick hacia el lado contrario, la cruceta tiene prioridad y al soltarla el auto retoma suavemente la dirección del stick. El diagnóstico muestra el origen de la dirección mientras DEV está abierto.
 
 Para probar el mando, conectalo y pulsá un botón con la página enfocada. En **Controles** verificá el nombre, los ejes, los botones y los gatillos. Elegí Gamepad, cerrá DEV y dejá el mando en reposo antes de conducir. **Start / Options** alterna la pausa. Si desconectás el mando seleccionado, el juego se pausa. Elegí otro dispositivo o reconectalo y reanudá. La detección depende del navegador y sus permisos. Si no aparece desde el archivo local, probá desde localhost. Solo se usa para conducir el mapeo `standard`. Otros mandos muestran lecturas de diagnóstico y pueden tener otra distribución. No hay vibración háptica.
 
@@ -42,7 +44,10 @@ Desplegá cada grupo y usá el deslizador o el número. Los cambios se ven de in
 | Entorno | Densidad y escala 100 %, variación 22 %, sombras 56 % |
 | Objetivos | Crucero 210, turbo 250, freno 60 y terreno 25 km/h |
 | Cambio de velocidad por segundo | Aceleración 70, turbo 110, frenado 180, al soltar turbo 55, salida del asfalto 260 y recuperación 95 km/h por segundo |
-| Dirección | 1500 px/s, mouse 80 ms, teclado 100 ms al dirigir y 65 ms al soltar, sensibilidad 100 % y zona muerta 15 % |
+| Mouse | 1500 px/s y seguimiento de 80 ms |
+| Teclado | 1500 px/s, respuesta de 180 ms y desaceleración de 50 ms |
+| Stick | 1500 px/s, sensibilidad 100 % y zona muerta 15 % |
+| D-pad | 600 px/s, respuesta de 100 ms y desaceleración de 50 ms |
 | Inclinación | Habilitada, máximo 5°, suavizado 110 ms |
 | Escenario y tráfico | Factor 8 px/s por km/h, dos autos entre 145 y 181 km/h |
 
@@ -61,9 +66,9 @@ La base original está en `js/config.js`. Cada apertura arranca con esa base. Lo
 | Copiar JSON / Exportar | Copia el documento al portapapeles o lo descarga en un archivo. |
 | Importar | Valida el archivo completo y aplica los parámetros. Para conservarlos usá Guardar o creá un preset. |
 
-El esquema 2 incluye versión del prototipo, resolución virtual, nombre opcional y 39 pares de valor y unidad. El importador admite hasta 64 KiB y comprueba esquema, dimensiones, claves, unidades, opciones, intervalos, pasos y orden de velocidades. La versión del prototipo es informativa. Un archivo rechazado deja la vista intacta.
+El esquema 3 incluye versión del prototipo, resolución virtual, nombre opcional y 44 pares de valor y unidad. El importador admite hasta 64 KiB y comprueba esquema, dimensiones, claves, unidades, opciones, intervalos, pasos y orden de velocidades. La versión del prototipo es informativa. Un archivo rechazado deja la vista intacta.
 
-Los JSON, copias y presets de esquema 1 se validan y migran en memoria con aviso. Se conservan 18 ajustes compatibles. Se descartan `scroll`, `minSpeed` y `maxSpeed` en px/s y se completan los valores nuevos desde la base. Para conservar la migración sin reemplazar tu copia, exportala o creá otro preset. El archivo `road_arcade_v0.1.json` es la referencia original y un caso de prueba.
+Los JSON, copias y presets de esquema 1 se validan y migran en memoria con aviso. Se conservan 18 ajustes compatibles. Se descartan `scroll`, `minSpeed` y `maxSpeed` en px/s y se completan los valores nuevos desde la base. Para conservar la migración sin reemplazar tu copia, exportala o creá otro preset. Los esquemas 1 y 2 reparten el antiguo límite lateral entre mouse, teclado y stick. El D-pad toma su base propia. El esquema 2 conserva todos los demás ajustes. El archivo local `road_arcade_v0.1.json` contiene la exportación de esquema 2 del usuario con teclado seleccionado. Las nuevas exportaciones se llaman `road_arcade_v0.2.1.json`.
 
 El guardado utiliza `road-arcade.dev.v1` y `road-arcade.presets.v1` en localStorage. La disponibilidad del almacenamiento y del portapapeles depende de los permisos del navegador. Al usar archivos locales, cambiar de ruta, perfil o navegador puede impedir recuperar los datos. Exportá el JSON antes de trasladar el proyecto o para compartir una propuesta de nueva base. DEV nunca escribe en el código.
 

@@ -1,4 +1,4 @@
-// Version: v0.2
+// Version: v0.2.1
 "use strict";
 
 Road.dev = function (state, apply, clear) {
@@ -135,16 +135,28 @@ Road.dev = function (state, apply, clear) {
     summary.textContent = title;
     group.open = title === Road.groups[0][0];
     group.append(summary);
-    for (const [key] of rows) addField(group, Road.fields.find(f => f.key === key));
+    const sections = { mouseSpeed: "Mouse", keySpeed: "Teclado",
+      stickSpeed: "Stick analógico del gamepad", padSpeed: "D-pad digital del gamepad" };
+    let container = group;
+    for (const [key] of rows) {
+      if (sections[key]) {
+        container = document.createElement("details");
+        const heading = document.createElement("summary");
+        heading.textContent = sections[key];
+        container.append(heading);
+        group.append(container);
+      }
+      addField(container, Road.fields.find(f => f.key === key));
+    }
     if (rows.some(([key]) => key === "device")) group.append(info);
     $("groups").append(group);
   }
 
-  function activate({ params, name, migrated }, source) {
+  function activate({ params, name, migrated, from }, source) {
     apply({ ...params });
     for (const f of Road.fields) refresh(f.key);
     origin(source, name);
-    message(migrated ? "Configuración v0.1 migrada en memoria. Se usaron las nuevas velocidades base." :
+    message(migrated ? "Configuración v0." + from + " migrada en memoria. Se separaron los límites laterales." :
       "Configuración aplicada. La base del código sigue intacta.");
   }
 
@@ -226,6 +238,10 @@ Road.dev = function (state, apply, clear) {
         "\nBotones " + (buttons.join(", ") || "—") +
         "\nB6 / B7 " + [6, 7].map(i => pad.buttons[i]?.value.toFixed(2) ?? "—").join(" / ") +
         (pad.mapping === "standard" ? " (freno / turbo)" : "");
+      if (pad.mapping === "standard") {
+        const direction = Road.controls.readPad(pad, state.params);
+        text += "\nDirección · " + (direction.dpad ? "D-pad" : direction.steer ? "Stick" : "En reposo");
+      }
     }
     if (info.textContent !== text) info.textContent = text;
   };

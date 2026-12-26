@@ -1,4 +1,4 @@
-// Version: v0.2
+// Version: v0.2.1
 "use strict";
 
 const test = require("node:test");
@@ -37,7 +37,7 @@ test("JSON completo, nombre y unidades. La base permanece inmutable", () => {
   const data = storage.encode(defaults, "Curva de prueba");
   const result = storage.decode(JSON.parse(JSON.stringify(data)));
   assert.equal(result.name, "Curva de prueba");
-  assert.equal(Object.keys(result.params).length, 39);
+  assert.equal(Object.keys(result.params).length, 44);
   assert.deepEqual(result.params, defaults);
   result.params.lanes = 1;
   assert.equal(defaults.lanes, 2);
@@ -70,7 +70,13 @@ test("Rechazo de configuraciones incompatibles o incompletas", () => {
   }
 });
 
-const legacy = JSON.parse(fs.readFileSync(path.join(__dirname, "../road_arcade_v0.1.json"), "utf8"));
+const exported = JSON.parse(fs.readFileSync(path.join(__dirname, "../road_arcade_v0.1.json"), "utf8"));
+const keysV1 = "hudWidth road shoulder playerY playerScale trafficScale lateral smoothing lanes divider edge dash gap density decorScale variation shadow count".split(" ");
+const legacy = { ...exported, schemaVersion: 1, prototypeVersion: "v0.1", parameters: {
+  ...Object.fromEntries(keysV1.map(key => [key, exported.parameters[key]])),
+  scroll: { value: 1200, unit: "px/s" }, minSpeed: { value: 230, unit: "px/s" },
+  maxSpeed: { value: 520, unit: "px/s" }
+} };
 
 test("Migración del archivo del usuario y coexistencia de esquemas sin reescribir presets", () => {
   const old = structuredClone(legacy);
@@ -226,7 +232,7 @@ test("Dirección, retorno, inversión suave y efecto visual sin modificar la fí
   const a = scene({ device: "keyboard" }), b = scene({ device: "keyboard", tilt: "off" });
   for (const { run, player, v, p } of [a,b]) {
     run(.1, { steer: 1 });
-    assert(player.x > 0 && player.lateralSpeed < p.lateral);
+    assert(player.x > 0 && player.lateralSpeed < p.keySpeed);
     const speed = player.lateralSpeed;
     run(1 / 60, { steer: -1 });
     assert(player.lateralSpeed < speed && player.lateralSpeed > 0);
@@ -237,7 +243,7 @@ test("Dirección, retorno, inversión suave y efecto visual sin modificar la fí
     assert(Math.abs(v.tilt) < .001);
   }
   close(a.player.x, b.player.x);
-  const mouse = scene({ lateral: 100 });
+  const mouse = scene({ mouseSpeed: 100 });
   mouse.run(.5, { target: 300 });
   close(mouse.player.x, 50);
 });
@@ -335,4 +341,81 @@ test("Cambiar de dispositivo, pausar, perder foco o desconectar no deja entradas
   assert(input.brake);
   send(win, "gamepaddisconnected", { gamepad: pad });
   assert(state.paused && !input.brake);
+});
+
+test("Esquema 2 del usuario, límites heredados y exportación de esquema 3", () => {
+  const old = structuredClone(exported);
+  old.parameters.lateral.value = 920;
+  const { params, from } = storage.decode(old);
+  assert.equal(from, 2);
+  for (const [key, item] of Object.entries(old.parameters)) {
+    if (key !== "lateral") assert.equal(params[key], item.value);
+  }
+  for (const key of ["mouseSpeed", "keySpeed", "stickSpeed"]) close(params[key], 920);
+  close(params.padSpeed, 600);
+  params.padResponse = 130;
+  params.padRelease = 70;
+  params.keySpeed = 880;
+  const data = storage.encode(params);
+  assert.equal(data.prototypeVersion, "v0.2.1");
+  assert.equal(data.schemaVersion, 3);
+  assert.deepEqual(storage.decode(JSON.parse(JSON.stringify(data))).params, params);
+  storage.save(params);
+  assert.deepEqual(storage.load().params, params);
+  old.parameters.lateral.unit = "km/h";
+  assert.throws(() => storage.decode(old));
+});
+
+test("Cada límite actúa solo sobre su dirección, con inclinación relativa al máximo", () => {
+  const modes = [
+    ["mouse", "mouseSpeed", { target: 600 }], ["keyboard", "keySpeed", { steer: 1 }],
+    ["gamepad", "stickSpeed", { steer: 1 }], ["gamepad", "padSpeed", { steer: 1, dpad: true }]
+  ];
+  for (const [device, speed, command] of modes) {
+    const run = changes => {
+      const s = scene({ device, ...changes }, 120);
+      s.run(.1, command);
+      return s;
+    };
+    const base = run({});
+    for (const [, key] of modes) {
+      const other = run({ [key]: 300 });
+      close(other.player.x, base.player.x * (key === speed ? 300 / defaults[key] : 1));
+      close(other.v.tilt, base.v.tilt);
+    }
+  }
+});
+
+test("D-pad gradual, inversión, prioridad sobre stick, retorno y pulsación breve", () => {
+  const pad = { axes: [-1], buttons: Array.from({ length: 16 }, () => ({ value: 0 })) };
+  const { run, p, player, v } = scene({ device: "gamepad" }, 120);
+  const tick = n => run(n / 120, Road.controls.readPad(pad, p));
+  pad.buttons[15].value = 1;
+  tick(1);
+  assert(player.lateralSpeed > 0 && player.lateralSpeed < 50);
+  tick(59);
+  assert(player.lateralSpeed > 590 && player.lateralSpeed < 600 && v.tilt < 5);
+  pad.buttons[15].value = 0;
+  tick(1);
+  assert(player.lateralSpeed > 200 && player.lateralSpeed < 590);
+  tick(60);
+  close(player.lateralSpeed, -1500);
+  pad.buttons[15].value = 1;
+  tick(1);
+  assert(player.lateralSpeed > -1500 && player.lateralSpeed < -1200);
+  tick(30);
+  pad.buttons[15].value = 0;
+  pad.buttons[14].value = 1;
+  tick(1);
+  assert(player.lateralSpeed > 0);
+  tick(20);
+  assert(player.lateralSpeed < 0);
+  const tap = scene({ device: "gamepad" }, 120);
+  tap.run(.05, { steer: 1, dpad: true });
+  const before = tap.player.lateralSpeed;
+  tap.run(.05);
+  close(tap.player.lateralSpeed, before / Math.E);
+  tap.run(.5);
+  close(tap.player.lateralSpeed, 0);
+  assert(tap.player.x > 0 && tap.player.x < 25);
 });

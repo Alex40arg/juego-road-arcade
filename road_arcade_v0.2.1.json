@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 3,
+  "prototypeVersion": "v0.2.1",
+  "virtualResolution": {
+    "width": 1920,
+    "height": 1080,
+    "unit": "px"
+  },
+  "parameters": {
+    "hudWidth": {
+      "value": 20,
+      "unit": "% total"
+    },
+    "road": {
+      "value": 40.5,
+      "unit": "% juego"
+    },
+    "shoulder": {
+      "value": 30,
+      "unit": "px"
+    },
+    "playerY": {
+      "value": 85,
+      "unit": "% alto"
+    },
+    "playerScale": {
+      "value": 95,
+      "unit": "%"
+    },
+    "trafficScale": {
+      "value": 110,
+      "unit": "%"
+    },
+    "cruise": {
+      "value": 250,
+      "unit": "km/h"
+    },
+    "turboMax": {
+      "value": 300,
+      "unit": "km/h"
+    },
+    "brakeSpeed": {
+      "value": 0,
+      "unit": "km/h"
+    },
+    "offroadMax": {
+      "value": 25,
+      "unit": "km/h"
+    },
+    "acceleration": {
+      "value": 70,
+      "unit": "km/h/s"
+    },
+    "boost": {
+      "value": 110,
+      "unit": "km/h/s"
+    },
+    "braking": {
+      "value": 180,
+      "unit": "km/h/s"
+    },
+    "coast": {
+      "value": 55,
+      "unit": "km/h/s"
+    },
+    "drag": {
+      "value": 260,
+      "unit": "km/h/s"
+    },
+    "recovery": {
+      "value": 95,
+      "unit": "km/h/s"
+    },
+    "scrollFactor": {
+      "value": 8,
+      "unit": "px/s por km/h"
+    },
+    "device": {
+      "value": "gamepad",
+      "unit": "dispositivo"
+    },
+    "mouseSpeed": {
+      "value": 1500,
+      "unit": "px/s"
+    },
+    "smoothing": {
+      "value": 80,
+      "unit": "ms"
+    },
+    "keySpeed": {
+      "value": 1500,
+      "unit": "px/s"
+    },
+    "keyResponse": {
+      "value": 180,
+      "unit": "ms"
+    },
+    "keyRelease": {
+      "value": 50,
+      "unit": "ms"
+    },
+    "stickSpeed": {
+      "value": 1500,
+      "unit": "px/s"
+    },
+    "sensitivity": {
+      "value": 70,
+      "unit": "%"
+    },
+    "deadzone": {
+      "value": 15,
+      "unit": "%"
+    },
+    "padSpeed": {
+      "value": 600,
+      "unit": "px/s"
+    },
+    "padResponse": {
+      "value": 100,
+      "unit": "ms"
+    },
+    "padRelease": {
+      "value": 50,
+      "unit": "ms"
+    },
+    "tilt": {
+      "value": "on",
+      "unit": "estado"
+    },
+    "angle": {
+      "value": 5,
+      "unit": "°"
+    },
+    "tiltTime": {
+      "value": 110,
+      "unit": "ms"
+    },
+    "lanes": {
+      "value": 2,
+      "unit": "carriles"
+    },
+    "divider": {
+      "value": 7,
+      "unit": "px"
+    },
+    "edge": {
+      "value": 7,
+      "unit": "px"
+    },
+    "dash": {
+      "value": 100,
+      "unit": "px"
+    },
+    "gap": {
+      "value": 130,
+      "unit": "px"
+    },
+    "density": {
+      "value": 100,
+      "unit": "%"
+    },
+    "decorScale": {
+      "value": 100,
+      "unit": "%"
+    },
+    "variation": {
+      "value": 22,
+      "unit": "%"
+    },
+    "shadow": {
+      "value": 56,
+      "unit": "%"
+    },
+    "count": {
+      "value": 2,
+      "unit": "autos"
+    },
+    "minSpeed": {
+      "value": 145,
+      "unit": "km/h"
+    },
+    "maxSpeed": {
+      "value": 181,
+      "unit": "km/h"
+    }
+  }
+}

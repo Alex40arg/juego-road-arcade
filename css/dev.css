@@ -1,4 +1,4 @@
-/* Version: v0.2 */
+/* Version: v0.2.1 */
 #toggle, #dev {
   position: fixed;
   top: 12px;
@@ -44,6 +44,8 @@
 .actions > * { flex: auto; }
 .actions :is(input,select) { width: 58%; }
 #dev details { border-top: 1px solid #31455e; }
+#dev details details { margin-left: 10px; }
+#dev details details summary { padding: 8px 0; font-size: 14px; color: #bcd0e0; }
 #dev summary { cursor: pointer; padding: 12px 0; font-weight: 700; color: #86dbff; font-size: 15px; }
 #dev label { display: block; }
 .setting { margin: 3px 0 10px; }

@@ -1,4 +1,4 @@
-// Version: v0.2
+// Version: v0.2.1
 "use strict";
 
 Road.controls = (() => {
@@ -14,8 +14,9 @@ Road.controls = (() => {
     const dead = p.deadzone / 100;
     const amount = Math.max(0, Math.abs(x) - dead) / (1 - dead);
     const stick = Math.sign(x) * Math.min(1, amount * p.sensitivity / 100);
-    const steer = down(14) || down(15) ? Number(down(15)) - Number(down(14)) : stick;
-    return { steer, turbo: down(7), brake: down(6), start: down(9) };
+    const dpad = down(14) || down(15);
+    const steer = dpad ? Number(down(15)) - Number(down(14)) : stick;
+    return { steer, dpad, turbo: down(7), brake: down(6), start: down(9) };
   }
 
   function bind(canvas, state, pause, resetClock) {
@@ -29,6 +30,8 @@ Road.controls = (() => {
       held.clear();
       input.target = null;
       input.steer = 0;
+      input.dpad = false;
+      state.vehicles.player.padWeight = 0;
       input.turbo = input.brake = false;
       neutralRequired = true;
       state.vehicles.player.lateralSpeed = 0;
@@ -112,9 +115,10 @@ Road.controls = (() => {
       startHeld = controls.start;
       if (active("gamepad") && pressed) pause();
       if (driving("gamepad")) {
-        if (!controls.steer && !controls.brake && !controls.turbo) neutralRequired = false;
+        if (!controls.dpad && !controls.steer && !controls.brake && !controls.turbo) neutralRequired = false;
         if (!neutralRequired) {
           input.steer = controls.steer;
+          input.dpad = controls.dpad;
           input.brake = controls.brake;
           input.turbo = controls.turbo;
         }

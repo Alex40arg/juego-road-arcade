@@ -1,5 +1,13 @@
 # Road Arcade · Historial de desarrollo
 
+## v0.2.1 — 2026-12-26
+
+- El usuario probó satisfactoriamente v0.2 con mouse, teclado y Xbox One físico. Se adoptaron sus tiempos de teclado de 180 y 50 ms. Cuatro límites independientes, D-pad progresivo con prioridad y retorno al stick, inclinación relativa, diagnóstico y esquema 3.
+- Modificados index.html, css/dev.css, js/{config,controls,dev,driving,storage,vehicles}.js, tests/prototype.test.cjs, README.md, DEVELOPMENT_SPEC.md y LOG.md. Sin altas ni bajas de código. Conservado road_arcade_v0.1.json, que contiene esquema 2.
+- 16 pruebas Node aprobadas. Comparación con v0.2 durante 2400 pasos por entrada para mouse, stick y teclado con los mismos tiempos, diferencia máxima inferior a 1e-15. Migración de ambos esquemas verificada.
+- Navegador integrado sin errores de consola. Se comprobaron 44 parámetros, presets, guardado, nombre y contenido del JSON con descarga y portapapeles simulados, importación y mando simulado. Ante medidas variables en el marco de prueba se verificaron las cinco resoluciones con cargas independientes. Pendiente prueba física de v0.2.1, en especial la cruceta.
+- ZIP sin assets. Sin publicación ni operaciones de escritura en Git.
+
 ## v0.2 — 2026-12-26
 
 ### Cambios

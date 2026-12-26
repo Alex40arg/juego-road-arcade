@@ -1,4 +1,4 @@
-// Version: v0.2
+// Version: v0.2.1
 "use strict";
 
 Road.vehicles = (() => {
@@ -40,7 +40,8 @@ Road.vehicles = (() => {
       v.remainder -= step;
       const advance = Road.driving.update(v.player, p, g, input, step);
       travel += advance;
-      const angle = p.tilt === "on" ? p.angle * v.player.lateralSpeed / p.lateral : 0;
+      const fraction = Math.max(-1, Math.min(1, v.player.lateralSpeed / v.player.lateralMax));
+      const angle = p.tilt === "on" ? p.angle * fraction : 0;
       v.tilt += (angle - v.tilt) * (1 - Math.exp(-step * 1000 / p.tiltTime));
       const margin = g.traffic[1] + 36;
       const period = g.height + 2 * margin;

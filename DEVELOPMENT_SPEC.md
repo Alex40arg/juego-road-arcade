@@ -1,5 +1,11 @@
 # Road Arcade · Especificación de desarrollo
 
+## v0.2.1 · Ajustes e independencia de los controles
+
+DEV mantiene tres dispositivos y cuatro subsecciones desplegables con límites laterales independientes. Mouse a 1500 px/s con seguimiento de 80 ms. Teclado a 1500 px/s con respuesta de 180 ms y desaceleración de 50 ms. Stick a 1500 px/s con sensibilidad al 100 % y zona muerta del 15 %. D-pad a 600 px/s con respuesta de 100 ms y desaceleración de 50 ms.
+
+La cruceta tiene prioridad y cambia de velocidad progresivamente. Al liberarla se interpola hacia el stick o el reposo. La inclinación usa el límite de la dirección activa y conserva los 5° y el suavizado original. El diagnóstico distingue ambas entradas. El esquema 3 migra en memoria los esquemas 1 y 2, distribuye el límite anterior entre mouse, teclado y stick y usa la base del D-pad. Se conservan los presets originales.
+
 ## v0.2 · Motor de conducción y controles
 
 Sobre la composición aprobada de La Pradera, la base visual pasa a ser la seleccionada en `road_arcade_v0.1.json`. Se conservan sus 18 ajustes compatibles. Las tres velocidades provisionales quedan retiradas. Los requisitos de v0.1 se conservan debajo como antecedente.

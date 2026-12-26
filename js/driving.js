@@ -1,4 +1,4 @@
-// Version: v0.2
+// Version: v0.2.1
 "use strict";
 
 Road.driving = (() => {
@@ -6,7 +6,7 @@ Road.driving = (() => {
   const limit = g => (g.width - g.player[0]) / 2;
 
   function create() {
-    return { x: 0, lateralSpeed: 0, speed: 0, targetSpeed: 0, cruise: 0, turboMax: 0,
+    return { x: 0, lateralSpeed: 0, lateralMax: 1, padWeight: 0, speed: 0, targetSpeed: 0, cruise: 0, turboMax: 0,
       turbo: false, brake: false, offroad: false, outside: 0, recovering: false };
   }
 
@@ -46,18 +46,34 @@ Road.driving = (() => {
 
   function steer(v, p, g, input, dt) {
     const start = v.x;
+    v.lateralMax = p.device === "keyboard" ? p.keySpeed : p.device === "gamepad" ? p.stickSpeed : p.mouseSpeed;
     if (input.target !== null) {
       const dx = clamp(input.target, limit(g)) - start;
       const tau = p.smoothing / 1000;
       const step = tau ? dx * (1 - Math.exp(-dt / tau)) : dx;
-      v.x += clamp(step, p.lateral * dt);
+      v.x += clamp(step, p.mouseSpeed * dt);
     } else {
-      const time = input.steer ? p.keyResponse : p.keyRelease;
-      const response = p.device === "keyboard" ? 1 - Math.exp(-dt * 1000 / time) : 1;
-      const speed = v.lateralSpeed + (p.lateral * input.steer - v.lateralSpeed) * response;
+      let time = 0;
+      if (p.device === "keyboard") time = input.steer ? p.keyResponse : p.keyRelease;
+      if (p.device === "gamepad" && input.dpad) {
+        v.lateralMax = p.padSpeed;
+        time = input.steer ? p.padResponse : p.padRelease;
+        v.padWeight = 1;
+      }
+      let speed = v.lateralMax * input.steer;
+      if (time) {
+        speed = v.lateralSpeed + (speed - v.lateralSpeed) * (1 - Math.exp(-dt * 1000 / time));
+      } else if (v.padWeight) {
+        // Fundir la última velocidad digital con el valor actual del stick, incluso en reposo.
+        v.padWeight *= Math.exp(-dt * 1000 / p.padRelease);
+        if (v.padWeight < .0001) v.padWeight = 0;
+        speed += (v.padExit - speed) * v.padWeight;
+        v.lateralMax += (p.padSpeed - v.lateralMax) * v.padWeight;
+      }
       v.x = clamp(start + speed * dt, limit(g));
     }
     v.lateralSpeed = (v.x - start) / dt;
+    if (input.dpad) v.padExit = v.lateralSpeed;
   }
 
   function update(v, p, g, input, dt) {

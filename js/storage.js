@@ -1,12 +1,17 @@
-// Version: v0.2
+// Version: v0.2.1
 "use strict";
 
 Road.storage = (() => {
   const savedKey = "road-arcade.dev.v1";
   const presetsKey = "road-arcade.presets.v1";
   const shared = "hudWidth road shoulder playerY playerScale trafficScale lateral smoothing lanes divider edge dash gap density decorScale variation shadow count".split(" ");
+  const newKeys = ["mouseSpeed", "keySpeed", "stickSpeed", "padSpeed", "padResponse", "padRelease"];
+  const second = [
+    ...Road.fields.filter(f => !newKeys.includes(f.key)),
+    { ...Road.fields.find(f => f.key === "mouseSpeed"), key: "lateral", label: "Velocidad lateral" }
+  ];
   const legacyFields = [
-    ...Road.fields.filter(f => shared.includes(f.key)),
+    ...second.filter(f => shared.includes(f.key)),
     ...["scroll", "minSpeed", "maxSpeed"].map(key => ({
       key, label: key, unit: "px/s", min: 0, max: key === "scroll" ? 1200 : 600, step: 5
     }))
@@ -37,9 +42,9 @@ Road.storage = (() => {
 
   function decode(data) {
     const resolution = data?.virtualResolution;
-    const migrated = data?.schemaVersion === 1;
-    const fields = migrated ? legacyFields : Road.fields;
-    if ((!migrated && data?.schemaVersion !== Road.schema) ||
+    const schema = data?.schemaVersion;
+    const fields = schema === 1 ? legacyFields : schema === 2 ? second : Road.fields;
+    if (![1, 2, Road.schema].includes(schema) ||
         typeof data.prototypeVersion !== "string" || !data.prototypeVersion.trim() ||
         resolution?.width !== Road.screen.width || resolution.height !== Road.screen.height ||
         resolution.unit !== "px" || Object.keys(data.parameters ?? {}).length !== fields.length) {
@@ -59,10 +64,13 @@ Road.storage = (() => {
       }
     }
     const name = Object.hasOwn(data, "presetName") ? presetName(data.presetName) : "";
-    if (!migrated) return { params, name, migrated };
+    if (schema === Road.schema) return { params, name, migrated: false };
     const current = { ...Road.defaults };
-    for (const key of shared) current[key] = params[key];
-    return { params: current, name, migrated };
+    for (const key of schema === 1 ? shared : Object.keys(params)) {
+      if (key !== "lateral") current[key] = params[key];
+    }
+    current.mouseSpeed = current.keySpeed = current.stickSpeed = params.lateral;
+    return { params: current, name, migrated: true, from: schema };
   }
 
   function presets() {
