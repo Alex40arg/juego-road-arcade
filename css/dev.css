@@ -1,4 +1,4 @@
-/* Version: v0.1 */
+/* Version: v0.2 */
 #toggle, #dev {
   position: fixed;
   top: 12px;
@@ -49,7 +49,9 @@
 .setting { margin: 3px 0 10px; }
 .setting input[type=range] { flex: 1; min-width: 0; accent-color: #1bbafa; cursor: pointer; }
 #dev .setting input[type=number] { width: 78px; padding: 4px; text-align: right; }
-.setting span { width: 60px; color: #c0d7ed; font-size: 13px; }
+.setting span { width: 78px; color: #c0d7ed; font-size: 13px; }
+.setting select { width: 100%; }
+#dev #pad-info { margin: 8px 0 14px; white-space: pre-line; overflow-wrap: anywhere; }
 #dev output { display: block; font-size: 13px; margin: -6px 0 12px; color: #41e4cf; }
 #dev footer { border-top: 1px solid #354962; font-size: 13px; color: #abdbfc; }
 #dev footer.error { color: #ffac9a; }

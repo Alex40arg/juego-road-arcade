@@ -1,4 +1,4 @@
-<!-- Version: v0.1 -->
+<!-- Version: v0.2 -->
 <!doctype html>
 <html lang="es-AR">
 <head>
@@ -10,6 +10,9 @@
   <script defer src="js/config.js"></script>
   <script defer src="js/resources.js"></script>
   <script defer src="js/environment.js"></script>
+  <script defer src="js/driving.js"></script>
+  <script defer src="js/controls.js"></script>
+  <script defer src="js/hud.js"></script>
   <script defer src="js/vehicles.js"></script>
   <script defer src="js/render.js"></script>
   <script defer src="js/storage.js"></script>
@@ -56,12 +59,10 @@
         <strong>OBJETIVO</strong>
         <p>Llegá a la meta antes de<br>quedarte sin combustible.</p>
       </section>
-      <div class="speed" aria-label="210 kilómetros por hora">
+      <div class="speed" role="img" aria-label="0 kilómetros por hora">
         <svg viewBox="0 0 282 90" aria-hidden="true">
           <g transform="translate(34 1) skewX(-21)" fill="currentColor" fill-rule="evenodd">
-            <path d="M0 18Q1 0 20 0H64Q84 0 84 18V31Q84 50 63 53L34 56Q26 57 26 63V71H84V88H0V58Q0 40 20 38L52 35Q59 34 59 29V23Q59 18 53 18Z"/>
-            <path d="M97 13 118 0H141V88H115V24L97 29Z"/>
-            <path d="M182 0H228Q248 0 248 20V68Q248 88 228 88H182Q162 88 162 68V20Q162 0 182 0ZM194 18Q188 18 188 24V64Q188 70 194 70H216Q222 70 222 64V24Q222 18 216 18Z"/>
+            <path/><path/><path/>
           </g>
         </svg>
         <b>km/h</b><div class="segments"></div>
@@ -85,21 +86,21 @@
         <div class="row">Progreso <b>30%</b></div>
         <div class="meter"><i style="width:30%"></i></div>
       </div>
-      <div class="row turbo"><svg viewBox="0 0 40 48" aria-hidden="true"><path fill="currentColor" d="M32 1 6 26H18L8 47L36 20H23Z"/></svg>Turbo disponible</div>
+      <div class="row turbo"><svg viewBox="0 0 40 48" aria-hidden="true"><path fill="currentColor" d="M32 1 6 26H18L8 47L36 20H23Z"/></svg><span>Turbo disponible</span></div>
       <button id="pause" class="arcade" disabled>
         <svg viewBox="0 0 42 40" aria-hidden="true"><path d="M6 3H17V37H6ZM25 3H36V37H25Z"/></svg>
         <span>Pausa</span>
       </button>
-      <button class="arcade menu" disabled title="Menú pendiente en v0.1">
+      <button class="arcade menu" disabled title="Menú pendiente en v0.2">
         <svg viewBox="0 0 44 40" aria-hidden="true"><path d="M1 20 22 1 32 10V5H36V14L43 20H39V39H27V24H17V39H5V20Z"/></svg>
         <span>Menú principal</span>
       </button>
     </aside>
-    <canvas id="world" aria-label="La Pradera. Mové el mouse sobre la pista para dirigir el auto azul."></canvas>
+    <canvas id="world" aria-label="La Pradera. Dirigí el auto azul con el dispositivo elegido en DEV."></canvas>
   </main>
   <button id="toggle" aria-controls="dev" aria-expanded="false" title="Panel DEV (F2)" disabled>DEV <kbd>F2</kbd></button>
   <aside id="dev" hidden aria-label="Panel DEV">
-    <header><b>DEV</b> <span>Road Arcade · v0.1</span><button id="close" aria-label="Cerrar panel DEV">×</button></header>
+    <header><b>DEV</b> <span>Road Arcade · v0.2</span><button id="close" aria-label="Cerrar panel DEV">×</button></header>
     <div class="dev-body">
       <div class="active">Valores activos <strong id="source"></strong></div>
       <div class="actions">

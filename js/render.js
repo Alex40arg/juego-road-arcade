@@ -1,4 +1,4 @@
-// Version: v0.1
+// Version: v0.2
 "use strict";
 
 Road.renderer = function (canvas, sprites, tiles) {
@@ -23,21 +23,22 @@ Road.renderer = function (canvas, sprites, tiles) {
   }
 
   function ground(env, p, g) {
+    const road = g.roadAt(0);
     const y = env.offset;
     stripe(patterns.grass, 0, y, g.width, g.height);
     if (p.shoulder) {
       const width = p.shoulder / 40;
-      stripe(patterns.gravel, g.left - 48 * width, y, 48, g.height, width);
-      stripe(patterns.gravel, g.right + 48 * width, y, 48, g.height, -width);
+      stripe(patterns.gravel, road.left - 48 * width, y, 48, g.height, width);
+      stripe(patterns.gravel, road.right + 48 * width, y, 48, g.height, -width);
     }
-    stripe(patterns.asphalt, g.left, y, g.road, g.height);
+    stripe(patterns.asphalt, road.left, y, road.width, g.height);
     ctx.fillStyle = "#f1f0ed";
-    ctx.fillRect(g.left + 5, 0, p.edge, g.height);
-    ctx.fillRect(g.right - 5 - p.edge, 0, p.edge, g.height);
+    ctx.fillRect(road.left + 5, 0, p.edge, g.height);
+    ctx.fillRect(road.right - 5 - p.edge, 0, p.edge, g.height);
     const period = p.dash + p.gap;
     const start = (env.distance + period - 17) % period - period;
     for (let i = 1; i < p.lanes; i++) {
-      const x = g.left + g.road * i / p.lanes - p.divider / 2;
+      const x = road.left + road.width * i / p.lanes - p.divider / 2;
       for (let top = start; top < g.height; top += period) {
         ctx.fillRect(x, top, p.divider, p.dash);
       }
@@ -69,7 +70,11 @@ Road.renderer = function (canvas, sprites, tiles) {
     for (const car of vehicles.cars) {
       sprite(car.sprite, car.x, car.y, g.traffic[0], opacity);
     }
-    sprite("blue", g.width / 2 + vehicles.x, g.playerY, g.player[0], opacity);
+    ctx.save();
+    ctx.translate(g.width / 2 + vehicles.player.x, g.playerY);
+    ctx.rotate(vehicles.tilt * Math.PI / 180);
+    sprite("blue", 0, 0, g.player[0], opacity);
+    ctx.restore();
   }
   return { draw, resize };
 };

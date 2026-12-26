@@ -1,4 +1,4 @@
-// Version: v0.1
+// Version: v0.2
 "use strict";
 
 Road.environment = (() => {
@@ -121,8 +121,8 @@ Road.environment = (() => {
     return { tiles, items, offset: 0, distance: 0 };
   }
 
-  function update(env, p, dt) {
-    const travel = p.scroll * dt;
+  function update(env, travel) {
+    if (!travel) return;
     env.distance += travel;
     env.offset = env.distance % tileHeight;
     for (const item of env.items) {

@@ -1,5 +1,22 @@
 # Road Arcade · Especificación de desarrollo
 
+## v0.2 · Motor de conducción y controles
+
+Sobre la composición aprobada de La Pradera, la base visual pasa a ser la seleccionada en `road_arcade_v0.1.json`. Se conservan sus 18 ajustes compatibles. Las tres velocidades provisionales quedan retiradas. Los requisitos de v0.1 se conservan debajo como antecedente.
+
+- Un motor independiente de la captura de eventos y del dibujo arranca desde reposo. Acelera hasta 210 km/h, admite turbo sostenido hasta 250 y prioriza el freno con objetivo de 60. El límite en terreno es 25 km/h. Las transiciones son progresivas. La salida se evalúa sobre la huella sin rotar, con umbrales separados de salida y retorno.
+- El escenario avanza a velocidad actual × 8 px/s por km/h. El tráfico parte de dos vehículos con velocidades individuales de 145 a 181 km/h. Se mueve según la diferencia con el jugador, mantiene carril y se recicla fuera de vista por ambos extremos.
+- La carretera permanece recta. La consulta por posición vertical devuelve centro, bordes, ancho transitable y centros de carril. Quedan para más adelante los cambios de ancho o de cantidad de carriles en ruta, diagonales y posibles curvas.
+- Mouse, teclado o mando estándar elegibles en DEV, con limpieza de entradas al cambiar, pausar o perder el foco. El mando activo desconectado provoca una pausa. Sin vibración háptica. El sprite y su sombra giran juntos hasta 5° por defecto, sin cambiar la física.
+- El HUD conserva su diseño. Velocidad entera, barra segmentada y estado del turbo son reales. Combustible, integridad, distancia y progreso siguen simulados. El menú continúa deshabilitado.
+- DEV mantiene ajustes en pausa, guardado, recuperación, presets, copia e intercambio JSON. El esquema 2 admite configuraciones compatibles aunque cambie la versión del prototipo y migra el esquema 1 en memoria con aviso. Los parámetros y controles se detallan en README.md.
+
+### Posibilidades posteriores, sin implementar en v0.2
+
+- Vibración visual muy leve proporcional a la velocidad, partículas detrás de los vehículos, polvo y tierra fuera del asfalto, humo por daños, efectos de turbo y luces de freno dinámicas. Nivel de efectos gráficos ajustable para equipos modestos.
+- Colisiones, integridad del vehículo, consumo de combustible, objetos recolectables, objetivos y condiciones de victoria y derrota.
+- Stages con distintos ambientes y modos Endless y Práctica. Garaje y vehículos desbloqueables quedan como posibilidades sin confirmar.
+
 ## v0.1 · Prototipo de diseño
 
 Evaluar el aspecto, las proporciones y el movimiento de una escena de conducción 2D cenital. La guía visual es `assets/references/mockup.webp`. Usarla únicamente para observar y medir. Los componentes deben poder modificarse por separado y funcionar sin red, librerías, motor externo ni proceso de compilación.

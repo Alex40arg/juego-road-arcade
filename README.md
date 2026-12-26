@@ -1,25 +1,52 @@
-# Road Arcade · v0.1
+# Road Arcade · v0.2
 
 Prototipo de conducción cenital para evaluar la composición de La Pradera. Funciona sin conexión, instalación ni compilación.
 
 ## Inicio
 
 1. Abrí `index.html` en un navegador de escritorio actual. Mantené `assets/`, `css/` y `js/` junto a ese archivo.
-2. Mové el mouse sobre el escenario para desplazar el auto azul. El movimiento es horizontal y permite salir del asfalto.
-3. Usá **Pausa** y **Continuar** para detener y reanudar el escenario. La pantalla conserva la relación 16:9 y centra el contenido si sobra espacio.
-4. Abrí o cerrá **DEV** con **F2** o los botones de la esquina superior derecha. La dirección del jugador queda suspendida mientras el panel está abierto. El botón de pausa sigue accesible.
+2. El auto azul arranca solo y llega a 210 km/h en tres segundos. La pantalla conserva la relación 16:9 y centra el contenido si sobra espacio.
+3. Usá **Escape** o **Pausa / Continuar**. Podés abrir **DEV** con **F2** o con el botón superior derecho y elegir **Controles → Dispositivo activo**. Cerrá DEV antes de conducir. Mientras esté abierto, el motor sigue funcionando si no pausaste, pero la dirección, el turbo y el freno quedan suspendidos.
 
-El HUD muestra valores de ejemplo, incluidos los 210 km/h. Las velocidades de diseño se expresan en píxeles virtuales por segundo. El botón Menú principal está deshabilitado. No hay colisiones, daños, consumo de combustible, turbo funcional, resultado de partida ni progresión.
+| Dispositivo | Dirección | Turbo sostenido | Freno sostenido |
+| --- | --- | --- | --- |
+| Mouse, activo al iniciar | Mové el puntero horizontalmente dentro del Canvas | Botón izquierdo | Botón derecho |
+| Teclado | A / D o ← / → | W, ↑ o Espacio | S o ↓ |
+| Gamepad estándar | Stick izquierdo o cruceta | RT / R2 | LT / L2 |
+
+Para probar el mouse, girá con cada botón presionado y luego con ambos. El freno tiene prioridad. Al salir del Canvas se limpian los botones. Con el teclado, mantené una dirección, invertí el sentido y soltá las teclas. Al pausar, perder el foco o cambiar de dispositivo, soltá los controles y volvé a accionarlos.
+
+Para probar el mando, conectalo y pulsá un botón con la página enfocada. En **Controles** verificá el nombre, los ejes, los botones y los gatillos. Elegí Gamepad, cerrá DEV y dejá el mando en reposo antes de conducir. **Start / Options** alterna la pausa. Si desconectás el mando seleccionado, el juego se pausa. Elegí otro dispositivo o reconectalo y reanudá. La detección depende del navegador y sus permisos. Si no aparece desde el archivo local, probá desde localhost. Solo se usa para conducir el mapeo `standard`. Otros mandos muestran lecturas de diagnóstico y pueden tener otra distribución. No hay vibración háptica.
+
+El velocímetro muestra km/h enteros y 18 segmentos respecto de la máxima con turbo. El turbo se indica como disponible, activo o inactivo por freno o terreno. Combustible, integridad, distancia y progreso son ejemplos. Menú principal sigue deshabilitado. No hay colisiones, daños, consumo ni resultado de partida.
 
 ## Ajustes DEV
 
 Desplegá cada grupo y usá el deslizador o el número. Los cambios se ven de inmediato, incluso en pausa. Los efectos de velocidad y suavizado se aprecian al reanudar y, para el mouse, al cerrar DEV.
 
 - **Distribución general** controla el ancho del HUD respecto del escenario completo, el de la carretera respecto del Canvas, las banquinas y la altura del centro del auto.
-- **Vehículos** permite cambiar las escalas por separado y muestra el ancho y alto resultantes en píxeles virtuales. Un suavizado mayor demora el seguimiento. Con 0 ms se aplica solo el límite lateral.
+- **Vehículos** permite cambiar las escalas por separado y muestra el ancho y alto resultantes en píxeles virtuales.
+- **Motor y velocidad** permite ajustar los cuatro objetivos y las seis tasas de cambio. El factor de scroll va de 0,5 a 24 px/s por km/h.
+- **Controles** permite elegir dispositivo y ajustar velocidad lateral, seguimiento del mouse, respuesta y retorno del teclado, sensibilidad y zona muerta del stick. El suavizado de mouse en 0 ms conserva solo el límite lateral.
+- **Efectos visuales** habilita la inclinación y ajusta su ángulo y suavizado. La sombra acompaña al auto. La rotación no afecta la huella sobre el asfalto.
 - **Carretera** permite elegir uno, dos o tres carriles. Con uno desaparecen las marcas centrales.
 - **Entorno** ajusta densidad, escala, variación y opacidad de sombras. La densidad afecta a la decoración distribuida sobre el terreno.
-- **Movimiento y tráfico** controla el avance del paisaje y, por separado, la cantidad de autos y su velocidad vertical relativa a la pantalla. Si se cruzan los límites al editar, el otro extremo se ajusta para mantener un intervalo válido.
+- **Tráfico** controla la cantidad y el intervalo de velocidades propias. Si se cruzan los límites, DEV ajusta los relacionados. El freno y el terreno admiten objetivos independientes hasta la velocidad de crucero. El crucero no puede superar el máximo con turbo.
+
+### Base experimental
+
+| Grupo | Valores |
+| --- | --- |
+| Distribución | HUD 20 %, carretera 40,5 % del Canvas, banquinas 30 px, jugador al 80 % de altura |
+| Escalas y carretera | Jugador 95 %, tráfico 110 %, dos carriles, líneas de 7 px, tramos de 100 px y espacios de 130 px |
+| Entorno | Densidad y escala 100 %, variación 22 %, sombras 56 % |
+| Objetivos | Crucero 210, turbo 250, freno 60 y terreno 25 km/h |
+| Cambio de velocidad por segundo | Aceleración 70, turbo 110, frenado 180, al soltar turbo 55, salida del asfalto 260 y recuperación 95 km/h por segundo |
+| Dirección | 1500 px/s, mouse 80 ms, teclado 100 ms al dirigir y 65 ms al soltar, sensibilidad 100 % y zona muerta 15 % |
+| Inclinación | Habilitada, máximo 5°, suavizado 110 ms |
+| Escenario y tráfico | Factor 8 px/s por km/h, dos autos entre 145 y 181 km/h |
+
+La penalización entra con el 40 % de la huella fuera del asfalto y termina cuando queda fuera el 20 % o menos. El turbo no anula el límite. Al regresar, la recuperación apunta a la velocidad que corresponda según los botones. El escenario avanza a 1680 px/s en crucero y a 2000 px/s con turbo máximo. El tráfico se desplaza a (velocidad del jugador − velocidad del otro auto) × factor. Al detenerte, el terreno queda quieto y los demás autos pueden seguir avanzando.
 
 ## Guardar y transferir
 
@@ -34,7 +61,9 @@ La base original está en `js/config.js`. Cada apertura arranca con esa base. Lo
 | Copiar JSON / Exportar | Copia el documento al portapapeles o lo descarga en un archivo. |
 | Importar | Valida el archivo completo y aplica los parámetros. Para conservarlos usá Guardar o creá un preset. |
 
-El esquema 1 incluye versión del prototipo, resolución virtual, nombre opcional y 21 pares de valor y unidad. El importador admite hasta 64 KiB y comprueba versiones, dimensiones, claves, unidades, intervalos, pasos y orden de velocidades. Un archivo rechazado deja la vista intacta.
+El esquema 2 incluye versión del prototipo, resolución virtual, nombre opcional y 39 pares de valor y unidad. El importador admite hasta 64 KiB y comprueba esquema, dimensiones, claves, unidades, opciones, intervalos, pasos y orden de velocidades. La versión del prototipo es informativa. Un archivo rechazado deja la vista intacta.
+
+Los JSON, copias y presets de esquema 1 se validan y migran en memoria con aviso. Se conservan 18 ajustes compatibles. Se descartan `scroll`, `minSpeed` y `maxSpeed` en px/s y se completan los valores nuevos desde la base. Para conservar la migración sin reemplazar tu copia, exportala o creá otro preset. El archivo `road_arcade_v0.1.json` es la referencia original y un caso de prueba.
 
 El guardado utiliza `road-arcade.dev.v1` y `road-arcade.presets.v1` en localStorage. La disponibilidad del almacenamiento y del portapapeles depende de los permisos del navegador. Al usar archivos locales, cambiar de ruta, perfil o navegador puede impedir recuperar los datos. Exportá el JSON antes de trasladar el proyecto o para compartir una propuesta de nueva base. DEV nunca escribe en el código.
 
@@ -47,7 +76,10 @@ El guardado utiliza `road-arcade.dev.v1` y `road-arcade.presets.v1` en localStor
 | `js/config.js` | Parámetros base, unidades, límites y geometría virtual. |
 | `js/resources.js` | Catálogo y precarga de imágenes, rasterización y sombras. |
 | `js/environment.js` | Texturas periódicas, objetos, scroll y reciclaje. |
-| `js/vehicles.js` | Seguimiento, controles y tráfico. |
+| `js/driving.js` | Estado, aceleración, dirección y huella sobre el asfalto. |
+| `js/controls.js` | Mouse, teclado y Gamepad API. |
+| `js/vehicles.js` | Paso fijo de 1/120 s, inclinación y tráfico relativo. |
+| `js/hud.js` | Dígitos SVG, barra segmentada y estado del turbo. |
 | `js/render.js` | Capas de dibujo y proyección al Canvas físico. |
 | `js/dev.js`, `js/storage.js` | Controles, presets, validación y transferencia JSON. |
 | `assets/images/` | Nueve SVG locales. Para sustituirlos por PNG o WebP actualizá el catálogo y conservá las proporciones. Si cambia la proporción de un vehículo, ajustá también sus medidas base en config.js. |
@@ -57,6 +89,6 @@ Los scripts clásicos comparten el espacio de nombres `Road` para funcionar al a
 
 ## Verificación y revisión
 
-Con Node.js disponible, ejecutá `node --test tests/prototype.test.cjs` desde la raíz. El juego funciona sin Node. Para la revisión visual compará la vista inicial con `assets/references/mockup.webp` en las dimensiones indicadas en LOG.md. Probá también los movimientos con el mouse físico.
+Con Node.js disponible, ejecutá `node --test tests/prototype.test.cjs` desde la raíz. El juego funciona sin Node. Para la revisión manual usá los tres dispositivos y las dimensiones de LOG.md. Compará con la configuración visual elegida en v0.1.
 
 El ZIP de revisión excluye toda la carpeta `assets/`. Para ejecutar la copia extraída necesitás la carpeta local `assets/` junto a `index.html`, con su estructura original.

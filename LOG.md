@@ -1,5 +1,21 @@
 # Road Arcade · Historial de desarrollo
 
+## v0.2 — 2026-12-26
+
+### Cambios
+- El usuario revisó y probó satisfactoriamente v0.1. Se adoptaron los 18 ajustes compatibles de su JSON. Motor con arranque automático, turbo, freno prioritario, penalización por superficie y recuperación. Geometría consultable por altura, desplazamiento común y tráfico relativo en ambos sentidos.
+- Mouse, teclado y Gamepad API con limpieza de entradas. Inclinación visual con sombra, velocímetro SVG, segmentos y turbo. DEV con 39 parámetros, diagnóstico de mando y migración de esquema 1 a 2 en memoria.
+
+### Archivos
+- Creados js/driving.js, js/controls.js y js/hud.js.
+- Modificados index.html, css/{game,dev}.css, js/{config,dev,environment,main,render,storage,vehicles}.js, tests/prototype.test.cjs, README.md, DEVELOPMENT_SPEC.md y LOG.md. Sin eliminaciones. Conservados assets, JSON y ZIP v0.1.
+
+### Estado
+- 13 pruebas de Node aprobadas, incluidos 90 s a 24, 30, 60, 120 y 144 Hz, histéresis, reciclaje, entradas simuladas y migración de presets. Sintaxis correcta.
+- Navegador integrado en localhost sin errores de consola. Comprobados 39 controles, 0 a 400 km/h en SVG, pausa, F2, pérdida de foco, mouse, teclado, mando simulado, desconexión, guardado tras recarga, presets, exportación y reimportación reales, migración y rechazo de JSON inválido. Portapapeles simulado.
+- Proporciones verificadas a 1920 × 1080, 1920 × 947, 1366 × 768, 1366 × 610 y 1280 × 720. Pendientes sensación con dispositivos físicos, mando real, portapapeles real y apertura directa file:// de v0.2. Mandos sin mapeo estándar solo para diagnóstico.
+- ZIP de revisión sin assets. Sin publicación, commits ni pushes.
+
 ## v0.1 — 2026-12-26
 
 ### Cambios

@@ -1,4 +1,4 @@
-// Version: v0.1
+// Version: v0.2
 "use strict";
 
 (async function start() {
@@ -16,6 +16,9 @@
       paused: false, editing: false
     };
     const renderer = Road.renderer(canvas, sprites, state.environment.tiles);
+    const updateHud = Road.hud();
+    let last = null;
+    const controls = Road.controls.bind(canvas, state, togglePause, () => { last = null; });
 
     function resize() {
       const scale = Math.min(innerWidth / screen.width, innerHeight / screen.height);
@@ -30,35 +33,40 @@
       const resized = params.hudWidth !== state.params.hudWidth;
       state.params = params;
       state.layout = Road.layout(params);
-      vehicles.configure(state.vehicles, params, state.layout);
+      controls.clear();
+      vehicles.configure(state.vehicles, params, state.layout, controls.input);
+      updateHud(state.vehicles.player);
       if (resized) resize();
       else renderer.draw(state);
     }
 
-    let last = null;
     function frame(time) {
+      const pad = controls.poll();
+      monitor(pad);
       if (!state.paused && !document.hidden) {
-        const dt = last === null ? 0 : (time - last) / 1000;
+        const dt = last === null ? 0 : Math.min(.25, (time - last) / 1000);
         last = time;
-        environment.update(state.environment, state.params, dt);
-        vehicles.update(state.vehicles, state.params, state.layout, dt);
+        const travel = vehicles.update(state.vehicles, state.params, state.layout, controls.input, dt);
+        environment.update(state.environment, travel);
         renderer.draw(state);
       }
+      updateHud(state.vehicles.player);
       requestAnimationFrame(frame);
     }
 
-    pause.addEventListener("click", () => {
+    function togglePause() {
       state.paused = !state.paused;
+      controls.clear();
       last = null;
       pause.querySelector("span").textContent = state.paused ? "Continuar" : "Pausa";
       pause.querySelector("path").setAttribute("d", state.paused ?
         "M9 3L37 20L9 37Z" : "M6 3H17V37H6ZM25 3H36V37H25Z");
-    });
+    }
+    pause.addEventListener("click", togglePause);
     window.addEventListener("resize", resize);
-    document.addEventListener("visibilitychange", () => { last = null; });
-    vehicles.configure(state.vehicles, state.params, state.layout);
-    vehicles.bind(canvas, state);
-    Road.dev(state, apply);
+    vehicles.configure(state.vehicles, state.params, state.layout, controls.input);
+    const monitor = Road.dev(state, apply, controls.clear);
+    updateHud(state.vehicles.player);
     resize();
     pause.disabled = false;
     loading.hidden = true;

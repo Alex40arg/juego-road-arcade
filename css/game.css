@@ -1,4 +1,4 @@
-/* Version: v0.1 */
+/* Version: v0.2 */
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -23,7 +23,7 @@ button:disabled { cursor: default; }
 #world { height: 100%; flex: 1; min-width: 0; display: block; }
 #hud {
   flex: none;
-  width: 24%;
+  width: 20%;
   background: linear-gradient(105deg, #07111c, #09131f 56%, #060e17);
   border-right: 2px solid #02060c;
   font-size: 28px;
@@ -64,7 +64,8 @@ h2 span { color: #ffe72e; }
   bottom: 19px;
   height: 23px;
   transform: skew(-23deg);
-  background: linear-gradient(90deg,#00ffff,#00d3f8 20%,#0085dc 48%,#0052ab 68%,#062e59 85%,#07213d);
+  background: linear-gradient(90deg,#00ffff,#00d3f8 20%,#0085dc 48%,#0052ab 68%,#0971bf)
+    left / var(--filled, 0%) 100% no-repeat #07213d;
   mask-image: repeating-linear-gradient(to right,#000 0 4.05%, transparent 4.05% 5.55556%);
 }
 .gauge { height: 96px; padding-top: 13px; }
@@ -94,6 +95,7 @@ h2 span { color: #ffe72e; }
 .progress { height: 103px; padding-top: 8px; --color: #00aeff; }
 .turbo { height: 74px; padding-bottom: 8px; color: #36f9ff; font-size: 32px; font-style: italic; }
 .turbo svg { height: 46px; }
+.turbo.engaged { color: #ffe72e; }
 #hud .arcade {
   --bevel: polygon(0 11px,11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px));
   width: 102%; margin: 18px -1% 0; height: 67px;

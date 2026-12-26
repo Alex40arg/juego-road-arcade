@@ -1,70 +1,58 @@
-// Version: v0.1
+// Version: v0.2
 "use strict";
 
 Road.vehicles = (() => {
-  const clamp = (x, limit) => Math.max(-limit, Math.min(limit, x));
-  const limit = g => (g.width - g.player[0]) / 2;
+  const step = 1 / 120;
 
   function create() {
-    return { x: 0, target: 0, cars: [] };
+    return { player: Road.driving.create(), cars: [], remainder: 0, tilt: 0 };
   }
 
-  function configure(v, p, g) {
-    v.x = clamp(v.x, limit(g));
-    v.target = clamp(v.target, limit(g));
+  function place(car, g) {
+    const lanes = g.roadAt(car.y).lanes;
+    car.x = lanes[car.lane % lanes.length];
+  }
+
+  function configure(v, p, g, input) {
+    Road.driving.configure(v.player, p, g, input);
+    if (p.tilt === "off") v.tilt = 0;
+    v.tilt = Math.max(-p.angle, Math.min(p.angle, v.tilt));
     if (v.cars.length > p.count) v.cars.length = p.count;
     while (v.cars.length < p.count) {
       const i = v.cars.length;
-      const random = Road.randomSequence(681 + i * 1739);
       v.cars.push({
         sprite: i % 2 ? "yellow" : "red",
         y: [407, 182, 705, 500, 985, 814, 104, 1040][i],
-        lane: i, random, speedFactor: i === 0 ? .72 : i === 1 ? .24 : random()
+        lane: i, speedFactor: i === 0 ? .72 : i === 1 ? .24 : Road.randomSequence(681 + i * 1739)()
       });
     }
     for (const car of v.cars) {
-      car.x = g.left + (car.lane % p.lanes + .5) * g.road / p.lanes;
+      place(car, g);
       car.speed = p.minSpeed + (p.maxSpeed - p.minSpeed) * car.speedFactor;
     }
   }
 
-  function bind(canvas, state) {
-    canvas.addEventListener("pointermove", event => {
-      if (state.paused || state.editing || event.buttons) return;
-      const rect = canvas.getBoundingClientRect();
-      const x = ((event.clientX - rect.left) / rect.width - .5) * state.layout.width;
-      state.vehicles.target = clamp(x, limit(state.layout));
-    });
-  }
-
-  // Solución por tramos. Si alcanza el umbral a mitad de un cuadro,
-  // emplear el tiempo restante en el tramo exponencial.
-  function follow(v, p, dt) {
-    const dx = v.target - v.x;
-    const distance = Math.abs(dx);
-    const tau = p.smoothing / 1000;
-    const linear = Math.max(0, distance - p.lateral * tau);
-    const travel = Math.min(linear, p.lateral * dt);
-    const time = Math.max(0, dt - travel / p.lateral);
-    const rest = tau ? (distance - travel) * Math.exp(-time / tau) : distance - travel;
-    v.x = v.target - Math.sign(dx) * rest;
-  }
-
-  function update(v, p, g, dt) {
-    follow(v, p, dt);
-    for (const car of v.cars) {
-      const exit = g.height + g.traffic[1];
-      let remaining = dt;
-      // Aplicar la nueva velocidad solo al tiempo posterior a la salida.
-      while (car.y + car.speed * remaining > exit) {
-        if (car.speed) remaining -= Math.max(0, exit - car.y) / car.speed;
-        car.y = -g.traffic[1] - 36 - car.random() * 80;
-        car.speedFactor = car.random();
-        car.speed = p.minSpeed + (p.maxSpeed - p.minSpeed) * car.speedFactor;
+  function update(v, p, g, input, dt) {
+    v.remainder += dt;
+    let travel = 0;
+    // El paso fijo mantiene el mismo cruce de bordes y respuesta a distintas frecuencias.
+    while (v.remainder + 1e-10 >= step) {
+      v.remainder -= step;
+      const advance = Road.driving.update(v.player, p, g, input, step);
+      travel += advance;
+      const angle = p.tilt === "on" ? p.angle * v.player.lateralSpeed / p.lateral : 0;
+      v.tilt += (angle - v.tilt) * (1 - Math.exp(-step * 1000 / p.tiltTime));
+      const margin = g.traffic[1] + 36;
+      const period = g.height + 2 * margin;
+      for (const car of v.cars) {
+        car.y += advance - car.speed * p.scrollFactor * step;
+        if (car.y > g.height + margin) car.y -= period;
+        else if (car.y < -margin) car.y += period;
+        place(car, g);
       }
-      car.y += car.speed * remaining;
     }
+    return travel;
   }
 
-  return { create, configure, bind, update };
+  return { create, configure, update };
 })();

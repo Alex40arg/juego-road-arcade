@@ -1,7 +1,7 @@
-// Version: v0.1
+// Version: v0.2
 "use strict";
 
-Road.dev = function (state, apply) {
+Road.dev = function (state, apply, clear) {
   const $ = id => document.getElementById(id);
   const store = Road.storage;
   const controls = new Map();
@@ -25,7 +25,7 @@ Road.dev = function (state, apply) {
 
   function toggle() {
     state.editing = !state.editing;
-    state.vehicles.target = state.vehicles.x;
+    clear();
     $("dev").hidden = !state.editing;
     $("toggle").setAttribute("aria-expanded", String(state.editing));
     (state.editing ? $("close") : $("toggle")).focus({ preventScroll: true });
@@ -50,8 +50,9 @@ Road.dev = function (state, apply) {
   }
 
   function refresh(key, editing) {
-    const { range, number, dimensions } = controls.get(key);
+    const { range, number, dimensions, select } = controls.get(key);
     const value = state.params[key];
+    if (select) { select.value = value; return; }
     range.value = value;
     // Preservar la coma o el punto final mientras se escribe un decimal.
     if (editing !== number) number.value = value;
@@ -61,21 +62,29 @@ Road.dev = function (state, apply) {
     }
   }
 
-  function change(f, input) {
-    const value = input.valueAsNumber;
+  function change(f, input, commit = false) {
+    const value = f.options ? input.value : input.valueAsNumber;
     if (!store.valid(f, value)) {
       message("Rango de " + f.min + " a " + f.max + " " + f.unit + " en pasos de " + f.step + ".", true);
       return;
     }
     const next = { ...state.params, [f.key]: value };
-    if (next.minSpeed > next.maxSpeed) {
-      if (f.key === "minSpeed") next.maxSpeed = value;
-      else next.minSpeed = value;
+    const changed = [];
+    for (const order of Road.speedOrders) {
+      const index = order.indexOf(f.key);
+      if (index < 0) continue;
+      for (const [i, key] of order.entries()) {
+        if ((i < index && next[key] > value) || (i > index && next[key] < value)) {
+          // No arrastrar otros límites con el primer dígito de un número en edición.
+          if (input.type === "number" && !commit) return;
+          next[key] = value;
+          changed.push(key);
+        }
+      }
     }
     apply(next);
     refresh(f.key, input);
-    if (f.key === "minSpeed") refresh("maxSpeed");
-    if (f.key === "maxSpeed") refresh("minSpeed");
+    for (const key of changed) refresh(key);
     origin("Ajustes DEV");
     message("Ajustes activos. Guardá para conservarlos.");
   }
@@ -86,6 +95,17 @@ Road.dev = function (state, apply) {
     label.textContent = f.label;
     const row = document.createElement("div");
     row.className = "setting";
+    if (f.options) {
+      const select = document.createElement("select");
+      select.id = f.key;
+      for (const [value, text] of Object.entries(f.options)) select.add(new Option(text, value));
+      select.addEventListener("change", () => change(f, select));
+      row.append(select);
+      group.append(label, row);
+      controls.set(f.key, { select });
+      refresh(f.key);
+      return;
+    }
     const range = document.createElement("input"), number = document.createElement("input");
     for (const input of [range, number]) {
       input.type = input === range ? "range" : "number";
@@ -94,6 +114,7 @@ Road.dev = function (state, apply) {
       Object.assign(input, { min: f.min, max: f.max, step: f.step });
       input.addEventListener("input", () => change(f, input));
     }
+    number.addEventListener("change", () => change(f, number, true));
     number.addEventListener("blur", () => refresh(f.key));
     const unit = document.createElement("span");
     unit.textContent = f.unit;
@@ -105,6 +126,9 @@ Road.dev = function (state, apply) {
     refresh(f.key);
   }
 
+  const info = document.createElement("output");
+  info.id = "pad-info";
+  info.setAttribute("aria-live", "off");
   for (const [title, rows] of Road.groups) {
     const group = document.createElement("details");
     const summary = document.createElement("summary");
@@ -112,14 +136,16 @@ Road.dev = function (state, apply) {
     group.open = title === Road.groups[0][0];
     group.append(summary);
     for (const [key] of rows) addField(group, Road.fields.find(f => f.key === key));
+    if (rows.some(([key]) => key === "device")) group.append(info);
     $("groups").append(group);
   }
 
-  function activate({ params, name }, source) {
+  function activate({ params, name, migrated }, source) {
     apply({ ...params });
     for (const f of Road.fields) refresh(f.key);
     origin(source, name);
-    message("Configuración aplicada. La base del código sigue intacta.");
+    message(migrated ? "Configuración v0.1 migrada en memoria. Se usaron las nuevas velocidades base." :
+      "Configuración aplicada. La base del código sigue intacta.");
   }
 
   function listPresets() {
@@ -189,4 +215,18 @@ Road.dev = function (state, apply) {
     const result = store.decode(JSON.parse(await file.text()));
     activate(result, "JSON importado");
   }, "change");
+
+  return function monitor(pad) {
+    if (!state.editing || !info.parentElement.open) return;
+    let text = navigator.getGamepads ? "Sin mando detectado. Pulsá un botón del mando." : "Gamepad API no disponible.";
+    if (pad) {
+      const buttons = pad.buttons.flatMap((button, i) => button.pressed ? [i] : []);
+      text = pad.id + (pad.mapping === "standard" ? " · Estándar" : " · Mapeo no estándar, solo lectura") +
+        "\nEjes " + pad.axes.map(n => n.toFixed(2)).join(" / ") +
+        "\nBotones " + (buttons.join(", ") || "—") +
+        "\nB6 / B7 " + [6, 7].map(i => pad.buttons[i]?.value.toFixed(2) ?? "—").join(" / ") +
+        (pad.mapping === "standard" ? " (freno / turbo)" : "");
+    }
+    if (info.textContent !== text) info.textContent = text;
+  };
 };
