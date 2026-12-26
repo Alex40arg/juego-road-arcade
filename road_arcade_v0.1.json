@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "prototypeVersion": "v0.1",
+  "virtualResolution": {
+    "width": 1920,
+    "height": 1080,
+    "unit": "px"
+  },
+  "parameters": {
+    "hudWidth": {
+      "value": 20,
+      "unit": "% total"
+    },
+    "road": {
+      "value": 40.5,
+      "unit": "% juego"
+    },
+    "shoulder": {
+      "value": 30,
+      "unit": "px"
+    },
+    "playerY": {
+      "value": 80,
+      "unit": "% alto"
+    },
+    "playerScale": {
+      "value": 95,
+      "unit": "%"
+    },
+    "trafficScale": {
+      "value": 110,
+      "unit": "%"
+    },
+    "lateral": {
+      "value": 1500,
+      "unit": "px/s"
+    },
+    "smoothing": {
+      "value": 80,
+      "unit": "ms"
+    },
+    "lanes": {
+      "value": 2,
+      "unit": "carriles"
+    },
+    "divider": {
+      "value": 7,
+      "unit": "px"
+    },
+    "edge": {
+      "value": 7,
+      "unit": "px"
+    },
+    "dash": {
+      "value": 100,
+      "unit": "px"
+    },
+    "gap": {
+      "value": 130,
+      "unit": "px"
+    },
+    "density": {
+      "value": 100,
+      "unit": "%"
+    },
+    "decorScale": {
+      "value": 100,
+      "unit": "%"
+    },
+    "variation": {
+      "value": 22,
+      "unit": "%"
+    },
+    "shadow": {
+      "value": 56,
+      "unit": "%"
+    },
+    "scroll": {
+      "value": 1200,
+      "unit": "px/s"
+    },
+    "count": {
+      "value": 2,
+      "unit": "autos"
+    },
+    "minSpeed": {
+      "value": 230,
+      "unit": "px/s"
+    },
+    "maxSpeed": {
+      "value": 520,
+      "unit": "px/s"
+    }
+  }
+}

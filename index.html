@@ -1,0 +1,129 @@
+<!-- Version: v0.1 -->
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Road Arcade · La Pradera</title>
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/dev.css">
+  <script defer src="js/config.js"></script>
+  <script defer src="js/resources.js"></script>
+  <script defer src="js/environment.js"></script>
+  <script defer src="js/vehicles.js"></script>
+  <script defer src="js/render.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/dev.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="flag" viewBox="0 0 48 44">
+      <path fill="currentColor" d="M1 43 13 1h4L5 43z"/>
+      <g transform="matrix(1 0 -.25 1 19 4)">
+        <path fill="#111823" d="M0 0H30V24H0z"/>
+        <path fill="currentColor" d="M0 0h6v8H0zm12 0h6v8h-6zm12 0h6v8h-6zM6 8h6v8H6zm12 0h6v8h-6zM0 16h6v8H0zm12 0h6v8h-6zm12 0h6v8h-6z"/>
+      </g>
+    </symbol>
+  </svg>
+  <main id="stage">
+    <aside id="hud" aria-label="Indicadores de la etapa">
+      <h1 aria-label="Road Arcade">
+        <svg viewBox="0 0 417 44" role="img" aria-label="ROAD ARCADE">
+          <defs>
+            <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#18bdff"/><stop offset="1" stop-color="#0067d7"/></linearGradient>
+            <path id="R" d="M0 38V0H26Q34 0 34 8V16Q34 23 26 24L34 38H22L15 25H10V38ZM10 8V17H22Q24 17 24 14V10Q24 8 22 8Z"/>
+            <path id="A" d="M0 38 11 0H31L36 38H25L24 31H13L11 38ZM15 23H24L22 8H20Z"/>
+            <path id="D" d="M0 38V0H25Q35 0 35 10V27Q35 38 24 38ZM10 8V30H21Q25 30 25 26V12Q25 8 21 8Z"/>
+          </defs>
+          <g transform="translate(21 3) skewX(-26)" fill-rule="evenodd" fill="currentColor">
+            <use href="#R"/>
+            <path transform="translate(38)" d="M11 0H25Q35 0 35 10V28Q35 38 24 38H10Q0 38 0 28V11Q0 0 11 0ZM13 8Q10 8 10 12V26Q10 30 13 30H22Q25 30 25 26V12Q25 8 22 8Z"/>
+            <use href="#A" x="75"/><use href="#D" x="115"/>
+            <g fill="url(#blue)">
+              <use href="#A" x="159"/><use href="#R" x="199"/>
+              <path d="M269 0V8H251Q247 8 247 12V26Q247 30 251 30H269V38H248Q237 38 237 28V11Q237 0 248 0Z"/>
+              <use href="#A" x="271"/><use href="#D" x="311"/>
+              <path d="M350 0H379V8H360V15H377V23H360V30H379V38H350Z"/>
+            </g>
+          </g>
+        </svg>
+        <i></i>
+      </h1>
+      <h2><span>STAGE 1 —</span> LA PRADERA</h2>
+      <section class="objective">
+        <svg aria-hidden="true"><use href="#flag"/></svg>
+        <strong>OBJETIVO</strong>
+        <p>Llegá a la meta antes de<br>quedarte sin combustible.</p>
+      </section>
+      <div class="speed" aria-label="210 kilómetros por hora">
+        <svg viewBox="0 0 282 90" aria-hidden="true">
+          <g transform="translate(34 1) skewX(-21)" fill="currentColor" fill-rule="evenodd">
+            <path d="M0 18Q1 0 20 0H64Q84 0 84 18V31Q84 50 63 53L34 56Q26 57 26 63V71H84V88H0V58Q0 40 20 38L52 35Q59 34 59 29V23Q59 18 53 18Z"/>
+            <path d="M97 13 118 0H141V88H115V24L97 29Z"/>
+            <path d="M182 0H228Q248 0 248 20V68Q248 88 228 88H182Q162 88 162 68V20Q162 0 182 0ZM194 18Q188 18 188 24V64Q188 70 194 70H216Q222 70 222 64V24Q222 18 216 18Z"/>
+          </g>
+        </svg>
+        <b>km/h</b><div class="segments"></div>
+      </div>
+      <div class="gauge fuel">
+        <div class="row">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 36V5Q4 2 7 2H22Q25 2 25 5V36H28V39H1V36ZM7 5V16H22V5Z"/><path d="M24 20Q29 19 29 24V31C29 37 37 37 36 30L34 14L29 6L35 11" stroke="currentColor" fill="none" stroke-width="3"/></svg>
+          Combustible <b>72%</b>
+        </div>
+        <div class="meter"><i style="width:72%"></i></div>
+      </div>
+      <div class="gauge health">
+        <div class="row">
+          <svg viewBox="0 0 40 42" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" d="M20 3Q27 8 36 9Q37 31 20 39Q3 31 4 9Q13 8 20 3Z"/></svg>
+          Integridad <b>100%</b>
+        </div>
+        <div class="meter"><i></i></div>
+      </div>
+      <div class="row distance"><svg aria-hidden="true"><use href="#flag"/></svg>Distancia <b>2,4 / 8,0 km</b></div>
+      <div class="gauge progress">
+        <div class="row">Progreso <b>30%</b></div>
+        <div class="meter"><i style="width:30%"></i></div>
+      </div>
+      <div class="row turbo"><svg viewBox="0 0 40 48" aria-hidden="true"><path fill="currentColor" d="M32 1 6 26H18L8 47L36 20H23Z"/></svg>Turbo disponible</div>
+      <button id="pause" class="arcade" disabled>
+        <svg viewBox="0 0 42 40" aria-hidden="true"><path d="M6 3H17V37H6ZM25 3H36V37H25Z"/></svg>
+        <span>Pausa</span>
+      </button>
+      <button class="arcade menu" disabled title="Menú pendiente en v0.1">
+        <svg viewBox="0 0 44 40" aria-hidden="true"><path d="M1 20 22 1 32 10V5H36V14L43 20H39V39H27V24H17V39H5V20Z"/></svg>
+        <span>Menú principal</span>
+      </button>
+    </aside>
+    <canvas id="world" aria-label="La Pradera. Mové el mouse sobre la pista para dirigir el auto azul."></canvas>
+  </main>
+  <button id="toggle" aria-controls="dev" aria-expanded="false" title="Panel DEV (F2)" disabled>DEV <kbd>F2</kbd></button>
+  <aside id="dev" hidden aria-label="Panel DEV">
+    <header><b>DEV</b> <span>Road Arcade · v0.1</span><button id="close" aria-label="Cerrar panel DEV">×</button></header>
+    <div class="dev-body">
+      <div class="active">Valores activos <strong id="source"></strong></div>
+      <div class="actions">
+        <button id="save">Guardar</button><button id="load">Recuperar</button><button id="reset">Base original</button>
+      </div>
+      <details open>
+        <summary>Presets y JSON</summary>
+        <div class="actions">
+          <input id="name" placeholder="Nombre del preset" maxlength="48" aria-label="Nombre del preset">
+          <button id="create">Crear preset</button>
+        </div>
+        <div class="actions">
+          <select id="presets" aria-label="Seleccionar y aplicar preset"></select>
+          <button id="remove" disabled>Eliminar</button>
+        </div>
+        <div class="actions">
+          <button id="copy">Copiar JSON</button><button id="export">Exportar</button>
+          <button id="import">Importar</button><input id="file" type="file" accept=".json,application/json" hidden>
+        </div>
+      </details>
+      <div id="groups"></div>
+    </div>
+    <footer role="status" id="message">Los cambios se aplican en vivo, incluso en pausa.</footer>
+  </aside>
+  <div id="loading" role="status">Preparando La Pradera…</div>
+</body>
+</html>

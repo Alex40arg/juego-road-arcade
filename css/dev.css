@@ -1,0 +1,55 @@
+/* Version: v0.1 */
+#toggle, #dev {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  color: #e8f5ff;
+  background: #091422eb;
+  border: 1px solid #718ba4;
+  border-radius: 8px;
+  font-size: 14px;
+}
+#toggle { padding: 7px 10px; font-weight: 700; opacity: .82; }
+#toggle kbd { color: #76dfff; }
+#toggle:hover { opacity: 1; }
+#dev:not([hidden]) {
+  display: flex; flex-direction: column;
+  width: min(394px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  background: #091422fa;
+  box-shadow: 0 8px 36px #0009;
+  color-scheme: dark;
+}
+#dev header, .actions, .active, .setting { display: flex; align-items: center; gap: 8px; }
+#dev header, #dev footer { padding: 10px 15px; }
+#dev header { border-bottom: 1px solid #354962; color: #bcd0e0; }
+#dev header b { color: #4ed7ff; font: italic 900 21px Arial,sans-serif; }
+#dev #close { margin-left: auto; font-size: 21px; line-height: 1; }
+.dev-body { padding: 12px 15px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #496786 transparent; }
+.active { font-size: 13px; justify-content: space-between; }
+.active strong { color: #41e4cf; text-align: right; overflow-wrap: anywhere; }
+.actions { margin: 10px 0; }
+#dev :is(button,input:not([type=range]),select) {
+  padding: 7px 9px;
+  border: 1px solid #456380;
+  background: #102236;
+  font: inherit;
+  border-radius: 5px;
+  min-width: 0;
+}
+#dev button { font-weight: 600; }
+#dev button:enabled:hover { background: #174872; }
+#dev button:disabled { opacity: .48; }
+#dev :focus-visible, #toggle:focus-visible { outline: 2px solid #47ddff; }
+.actions > * { flex: auto; }
+.actions :is(input,select) { width: 58%; }
+#dev details { border-top: 1px solid #31455e; }
+#dev summary { cursor: pointer; padding: 12px 0; font-weight: 700; color: #86dbff; font-size: 15px; }
+#dev label { display: block; }
+.setting { margin: 3px 0 10px; }
+.setting input[type=range] { flex: 1; min-width: 0; accent-color: #1bbafa; cursor: pointer; }
+#dev .setting input[type=number] { width: 78px; padding: 4px; text-align: right; }
+.setting span { width: 60px; color: #c0d7ed; font-size: 13px; }
+#dev output { display: block; font-size: 13px; margin: -6px 0 12px; color: #41e4cf; }
+#dev footer { border-top: 1px solid #354962; font-size: 13px; color: #abdbfc; }
+#dev footer.error { color: #ffac9a; }

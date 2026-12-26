@@ -1,0 +1,35 @@
+# Road Arcade · Especificación de desarrollo
+
+## v0.1 · Prototipo de diseño
+
+Evaluar el aspecto, las proporciones y el movimiento de una escena de conducción 2D cenital. La guía visual es `assets/references/mockup.webp`. Usarla únicamente para observar y medir. Los componentes deben poder modificarse por separado y funcionar sin red, librerías, motor externo ni proceso de compilación.
+
+### Composición y escala
+
+- Espacio virtual de 1920 × 1080. Ajuste uniforme al área disponible sin desplazamiento de página, con márgenes cuando cambia la relación de aspecto. Comprobar 1920 × 1080 y 1366 × 768, tanto en pantalla completa como con altura de ventana reducida.
+- HUD izquierdo HTML/CSS de estética deportiva, fondo azul muy oscuro, títulos inclinados, separadores fríos y botones biselados. Ancho inicial del 24 %. El resto corresponde al Canvas 2D.
+- ROAD ARCADE, STAGE 1 — LA PRADERA, objetivo «Llegá a la meta antes de quedarte sin combustible», velocímetro digital segmentado, combustible amarillo, integridad verde, distancia, progreso, turbo disponible, Pausa/Continuar y Menú principal provisional. Indicadores simulados según la referencia.
+- Carretera centrada de aproximadamente 635 px virtuales, dos carriles en el mismo sentido, bordes blancos continuos y separadores discontinuos. Banquinas angostas de grava, pasto, árboles variados, arbustos, rocas y vegetación pequeña. Mantener independientes terreno, asfalto, banquinas, marcas, decoración y vehículos.
+- Sprites SVG originales en `assets/images/`, cenitales, con detalles de luces, cristales, volumen y sombras. Escalado uniforme y carga compatible con sustitución por PNG o WebP.
+
+### Simulación y límites
+
+Un único ciclo requestAnimationFrame con tiempos en segundos y velocidades en píxeles virtuales por segundo. Desplazamiento vertical descendente continuo, texturas repetibles y objetos estables hasta su reciclaje fuera de vista. Precargar imágenes y preparar texturas antes de animar. Evitar trabajo de DOM, generación de imágenes y aleatoriedad por fotograma.
+
+Jugador azul cerca del borde inferior, con seguimiento horizontal libre del mouse, suavizado y velocidad máxima. Tráfico inicial rojo y amarillo con velocidades relativas independientes. Pausa y reanudación sin acumular el tiempo detenido. No implementar colisiones, daños, consumo, turbo funcional, victoria, derrota, cambio de etapa ni menú completo.
+
+### Panel DEV
+
+Superposición con botón y F2. Mostrar los cambios también en pausa sin dirigir al jugador desde los controles. Cada parámetro tendrá deslizador, número editable, unidad y límites. Centralizar en código la base y los rangos.
+
+1. Distribución general. Anchos del HUD y carretera, banquinas y posición vertical del jugador.
+2. Vehículos. Escalas independientes de jugador y tráfico, dimensiones virtuales resultantes, velocidad lateral y suavizado.
+3. Carretera. Uno a tres carriles, grosor central y lateral, longitud y separación de los segmentos.
+4. Entorno. Densidad, escala, variación de tamaño y opacidad de sombras.
+5. Movimiento y tráfico. Velocidad del escenario, cantidad de vehículos y límites de velocidad relativa.
+
+Distinguir base inmutable, valores activos, copia guardada y presets con nombre. Guardar y recuperar mediante localStorage, crear, seleccionar y eliminar presets, restaurar la base, copiar JSON, exportar e importar. Validar el documento completo antes de reemplazar los valores activos. Incluir versión de esquema y prototipo, resolución virtual, parámetros con unidades y nombre de preset si corresponde. Ninguna operación DEV modifica los archivos fuente.
+
+### Entrega y control
+
+Separar inicio, configuración, estado, entorno, jugador, tráfico, renderizado, recursos, DEV y persistencia en JavaScript puro. Verificar carga, consola, movimiento, pausa, parámetros, persistencia, transferencia JSON y proporciones en los tamaños previstos. Documentar resultados y límites en LOG.md. Un único ZIP de revisión sin assets según AGENTS.md. Sin publicación ni operaciones de escritura en Git en esta iteración.

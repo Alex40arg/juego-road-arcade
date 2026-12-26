@@ -1,0 +1,75 @@
+// Version: v0.1
+"use strict";
+
+Road.renderer = function (canvas, sprites, tiles) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const patterns = Object.fromEntries(Object.entries(tiles).map(([key, tile]) =>
+    [key, ctx.createPattern(tile, "repeat")]));
+
+  function resize(g, scale) {
+    const ratio = Math.min(1.5, scale * window.devicePixelRatio);
+    canvas.width = Math.round(g.width * ratio);
+    canvas.height = Math.round(g.height * ratio);
+    ctx.setTransform(canvas.width / g.width, 0, 0, canvas.height / g.height, 0, 0);
+  }
+
+  function stripe(pattern, x, y, width, height, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, 1);
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, -y, width, height);
+    ctx.restore();
+  }
+
+  function ground(env, p, g) {
+    const y = env.offset;
+    stripe(patterns.grass, 0, y, g.width, g.height);
+    if (p.shoulder) {
+      const width = p.shoulder / 40;
+      stripe(patterns.gravel, g.left - 48 * width, y, 48, g.height, width);
+      stripe(patterns.gravel, g.right + 48 * width, y, 48, g.height, -width);
+    }
+    stripe(patterns.asphalt, g.left, y, g.road, g.height);
+    ctx.fillStyle = "#f1f0ed";
+    ctx.fillRect(g.left + 5, 0, p.edge, g.height);
+    ctx.fillRect(g.right - 5 - p.edge, 0, p.edge, g.height);
+    const period = p.dash + p.gap;
+    const start = (env.distance + period - 17) % period - period;
+    for (let i = 1; i < p.lanes; i++) {
+      const x = g.left + g.road * i / p.lanes - p.divider / 2;
+      for (let top = start; top < g.height; top += period) {
+        ctx.fillRect(x, top, p.divider, p.dash);
+      }
+    }
+  }
+
+  function sprite(key, x, y, width, opacity) {
+    const asset = sprites[key], height = width * asset.ratio;
+    if (y < -height || y > Road.screen.height + height) return;
+    if (opacity) {
+      ctx.globalAlpha = opacity;
+      ctx.drawImage(asset.shadow, x + width * (asset.dx - .7), y + height * (asset.dy - .7),
+        width * 1.4, height * 1.4);
+      ctx.globalAlpha = 1;
+    }
+    ctx.drawImage(asset.bitmap, x - width / 2, y - height / 2, width, height);
+  }
+
+  function draw({ environment, vehicles, layout: g, params: p }) {
+    ground(environment, p, g);
+    const opacity = p.shadow / 100;
+    for (const item of environment.items) {
+      if (item.threshold >= p.density) continue;
+      const size = item.size * p.decorScale / 100 * (1 + p.variation * item.variation / 100);
+      const half = Math.min(g.verge * .47, size * .5);
+      const x = half * .72 + item.x * (g.verge - half * 1.72);
+      sprite(item.type, item.side ? g.width - x : x, item.y, size, opacity);
+    }
+    for (const car of vehicles.cars) {
+      sprite(car.sprite, car.x, car.y, g.traffic[0], opacity);
+    }
+    sprite("blue", g.width / 2 + vehicles.x, g.playerY, g.player[0], opacity);
+  }
+  return { draw, resize };
+};
