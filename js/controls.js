@@ -1,4 +1,4 @@
-// Version: v0.2.1
+// Version: v0.3
 "use strict";
 
 Road.controls = (() => {
@@ -23,7 +23,8 @@ Road.controls = (() => {
     const held = new Set();
     const input = { target: null, steer: 0, turbo: false, brake: false };
     let focused = true, padIndex = null, startHeld = false, neutralRequired = true;
-    const active = device => focused && !document.hidden && !state.editing && state.params.device === device;
+    const active = device => focused && !document.hidden && !state.editing &&
+      state.vehicles.player.integrity > 0 && state.params.device === device;
     const driving = device => active(device) && !state.paused;
 
     function clear() {

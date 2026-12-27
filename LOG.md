@@ -1,5 +1,14 @@
 # Road Arcade · Historial de desarrollo
 
+## v0.3 — 2026-12-26
+
+- El usuario revisó y probó satisfactoriamente v0.2.1. Verificados integridad del ZIP anterior y coincidencia con las fuentes. Se adoptaron los cinco ajustes de `road_arcade_v0.2.1.json` con mouse al iniciar.
+- Barrido relativo a 120 Hz, contactos por vehículo, separación, gravedad por velocidad, rebote, protección, integridad y rendimiento. HUD actualizado al cambiar, resaltado y aviso provisional de destrucción. DEV con 20 ajustes adicionales, diagnóstico, reparación, simulación y reinicio. Esquema 4 con migración en memoria de 1 a 3.
+- Creado js/collisions.js. Modificados index.html, css/{dev,game}.css, js/{config,controls,dev,driving,environment,hud,main,render,storage,vehicles}.js, tests/prototype.test.cjs, DEVELOPMENT_SPEC.md, README.md y LOG.md. Sin bajas. Assets, JSON y ZIP anteriores intactos.
+- Sintaxis y 27 pruebas Node aprobadas, incluidos barridos a 400 km/h con factor 24, contactos sostenidos y protegidos, controles simulados, reparación, reinicio y comparación de 24 a 144 Hz. Corregida la inserción de botones DEV detectada en navegador.
+- Navegador integrado en localhost sin errores finales de consola. Verificados HUD, hitboxes en pausa, impacto en marcha, herramientas, 64 controles, guardado, recuperación manual, presets, importación y rechazo de JSON. Portapapeles y descarga simulados. Verificadas cinco resoluciones, también en cargas independientes tras una medición transitoria del marco.
+- Pendientes evaluación física del manejo y del rebote, equilibrio de daño, prueba directa file://, descarga y portapapeles reales. Un ZIP de revisión sin assets. Sin publicación ni escritura en Git.
+
 ## v0.2.1 — 2026-12-26
 
 - El usuario probó satisfactoriamente v0.2 con mouse, teclado y Xbox One físico. Se adoptaron sus tiempos de teclado de 180 y 50 ms. Cuatro límites independientes, D-pad progresivo con prioridad y retorno al stick, inclinación relativa, diagnóstico y esquema 3.

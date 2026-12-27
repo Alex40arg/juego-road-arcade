@@ -1,7 +1,7 @@
-// Version: v0.2.1
+// Version: v0.3
 "use strict";
 
-Road.dev = function (state, apply, clear) {
+Road.dev = function (state, apply, clear, tools) {
   const $ = id => document.getElementById(id);
   const store = Road.storage;
   const controls = new Map();
@@ -136,7 +136,9 @@ Road.dev = function (state, apply, clear) {
     group.open = title === Road.groups[0][0];
     group.append(summary);
     const sections = { mouseSpeed: "Mouse", keySpeed: "Teclado",
-      stickSpeed: "Stick analógico del gamepad", padSpeed: "D-pad digital del gamepad" };
+      stickSpeed: "Stick analógico del gamepad", padSpeed: "D-pad digital del gamepad",
+      collisions: "Detección", sideDamage: "Daños", sideLoss: "Pérdida de velocidad y rebote",
+      flash: "Feedback visual", invulnerable: "Herramientas de prueba" };
     let container = group;
     for (const [key] of rows) {
       if (sections[key]) {
@@ -147,6 +149,11 @@ Road.dev = function (state, apply, clear) {
         group.append(container);
       }
       addField(container, Road.fields.find(f => f.key === key));
+      if (key === "invulnerable") {
+        const buttons = $("impact-tools");
+        buttons.hidden = false;
+        container.append(buttons);
+      }
     }
     if (rows.some(([key]) => key === "device")) group.append(info);
     $("groups").append(group);
@@ -156,7 +163,7 @@ Road.dev = function (state, apply, clear) {
     apply({ ...params });
     for (const f of Road.fields) refresh(f.key);
     origin(source, name);
-    message(migrated ? "Configuración v0." + from + " migrada en memoria. Se separaron los límites laterales." :
+    message(migrated ? "Esquema " + from + " migrado en memoria. Colisiones y daños usan la base de v0.3." :
       "Configuración aplicada. La base del código sigue intacta.");
   }
 
@@ -228,7 +235,37 @@ Road.dev = function (state, apply, clear) {
     activate(result, "JSON importado");
   }, "change");
 
+  const impactInfo = $("impact-info");
+  let shown;
+  function diagnostics() {
+    const { count, last } = state.vehicles.hits;
+    if (shown === last) return;
+    shown = last;
+    impactInfo.textContent = "Colisiones registradas · " + count + (last ?
+      "\nÚltimo impacto · " + last.type + "\nDaño aplicado · " + last.damage + " puntos" +
+      "\nVelocidad perdida · " + last.lost.toLocaleString("es-AR", { maximumFractionDigits: 1 }) + " km/h" :
+      "\nSin impactos");
+  }
+  function simulate(type) {
+    if (!state.vehicles.player.integrity) return message("Vehículo destruido. Repará o reiniciá la prueba.", true);
+    if (!tools.simulate(type)) return message("Protección activa. Reanudá o ajustá el intervalo.", true);
+    diagnostics();
+    message("Impacto " + type + " simulado sin diferencia de velocidad.");
+  }
+  action("simulate-side", () => simulate("lateral"));
+  action("simulate-rear", () => simulate("longitudinal"));
+  action("repair", () => {
+    tools.repair();
+    message("Integridad al 100 %. Se conserva el contador.");
+  });
+  action("restart-test", () => {
+    tools.restart();
+    diagnostics();
+    message("Prueba reiniciada con los ajustes activos." + (state.paused ? " Sigue en pausa." : ""));
+  });
+
   return function monitor(pad) {
+    if (state.editing) diagnostics();
     if (!state.editing || !info.parentElement.open) return;
     let text = navigator.getGamepads ? "Sin mando detectado. Pulsá un botón del mando." : "Gamepad API no disponible.";
     if (pad) {

@@ -1,4 +1,4 @@
-// Version: v0.2.1
+// Version: v0.3
 "use strict";
 
 Road.driving = (() => {
@@ -7,6 +7,7 @@ Road.driving = (() => {
 
   function create() {
     return { x: 0, lateralSpeed: 0, lateralMax: 1, padWeight: 0, speed: 0, targetSpeed: 0, cruise: 0, turboMax: 0,
+      integrity: 100,
       turbo: false, brake: false, offroad: false, outside: 0, recovering: false };
   }
 
@@ -30,11 +31,17 @@ Road.driving = (() => {
   }
 
   function goal(v, p, input) {
-    v.cruise = p.cruise;
-    v.turboMax = p.turboMax;
+    const factor = 1 - (100 - v.integrity) / 100 * (p.performancePenalty / 100);
+    v.cruise = p.cruise * factor;
+    v.turboMax = p.turboMax * factor;
+    if (!v.integrity) {
+      v.speed = v.targetSpeed = v.lateralSpeed = v.padWeight = 0;
+      v.brake = v.turbo = false;
+      return;
+    }
     v.brake = input.brake;
     v.turbo = input.turbo && !v.brake && !v.offroad;
-    v.targetSpeed = v.brake ? p.brakeSpeed : v.turbo ? v.turboMax : v.cruise;
+    v.targetSpeed = v.brake ? Math.min(p.brakeSpeed, v.cruise) : v.turbo ? v.turboMax : v.cruise;
     if (v.offroad) v.targetSpeed = Math.min(v.targetSpeed, p.offroadMax);
   }
 
@@ -76,8 +83,10 @@ Road.driving = (() => {
     if (input.dpad) v.padExit = v.lateralSpeed;
   }
 
-  function update(v, p, g, input, dt) {
+  function update(v, p, g, input, dt, bounce = 0) {
+    if (!v.integrity) return 0;
     steer(v, p, g, input, dt);
+    if (bounce) v.x = clamp(v.x + bounce, limit(g));
     surface(v, g);
     goal(v, p, input);
     const before = v.speed;

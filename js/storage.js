@@ -1,4 +1,4 @@
-// Version: v0.2.1
+// Version: v0.3
 "use strict";
 
 Road.storage = (() => {
@@ -6,8 +6,9 @@ Road.storage = (() => {
   const presetsKey = "road-arcade.presets.v1";
   const shared = "hudWidth road shoulder playerY playerScale trafficScale lateral smoothing lanes divider edge dash gap density decorScale variation shadow count".split(" ");
   const newKeys = ["mouseSpeed", "keySpeed", "stickSpeed", "padSpeed", "padResponse", "padRelease"];
+  const third = Road.fields.filter(f => !Road.collisionKeys.includes(f.key));
   const second = [
-    ...Road.fields.filter(f => !newKeys.includes(f.key)),
+    ...third.filter(f => !newKeys.includes(f.key)),
     { ...Road.fields.find(f => f.key === "mouseSpeed"), key: "lateral", label: "Velocidad lateral" }
   ];
   const legacyFields = [
@@ -43,8 +44,8 @@ Road.storage = (() => {
   function decode(data) {
     const resolution = data?.virtualResolution;
     const schema = data?.schemaVersion;
-    const fields = schema === 1 ? legacyFields : schema === 2 ? second : Road.fields;
-    if (![1, 2, Road.schema].includes(schema) ||
+    const fields = schema === 1 ? legacyFields : schema === 2 ? second : schema === 3 ? third : Road.fields;
+    if (![1, 2, 3, Road.schema].includes(schema) ||
         typeof data.prototypeVersion !== "string" || !data.prototypeVersion.trim() ||
         resolution?.width !== Road.screen.width || resolution.height !== Road.screen.height ||
         resolution.unit !== "px" || Object.keys(data.parameters ?? {}).length !== fields.length) {
@@ -69,7 +70,7 @@ Road.storage = (() => {
     for (const key of schema === 1 ? shared : Object.keys(params)) {
       if (key !== "lateral") current[key] = params[key];
     }
-    current.mouseSpeed = current.keySpeed = current.stickSpeed = params.lateral;
+    if (schema < 3) current.mouseSpeed = current.keySpeed = current.stickSpeed = params.lateral;
     return { params: current, name, migrated: true, from: schema };
   }
 

@@ -1,4 +1,4 @@
-// Version: v0.2
+// Version: v0.3
 "use strict";
 
 Road.renderer = function (canvas, sprites, tiles) {
@@ -57,6 +57,12 @@ Road.renderer = function (canvas, sprites, tiles) {
     ctx.drawImage(asset.bitmap, x - width / 2, y - height / 2, width, height);
   }
 
+  function box(x, y, size, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x - size[0] / 2, y - size[1] / 2, size[0], size[1]);
+  }
+
   function draw({ environment, vehicles, layout: g, params: p }) {
     ground(environment, p, g);
     const opacity = p.shadow / 100;
@@ -74,7 +80,17 @@ Road.renderer = function (canvas, sprites, tiles) {
     ctx.translate(g.width / 2 + vehicles.player.x, g.playerY);
     ctx.rotate(vehicles.tilt * Math.PI / 180);
     sprite("blue", 0, 0, g.player[0], opacity);
+    if (vehicles.player.integrity && p.flash === "on" && vehicles.hits.flashAge < p.flashTime) {
+      const [w, h] = g.player;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = p.flashOpacity / 100 * (1 - vehicles.hits.flashAge / p.flashTime);
+      ctx.drawImage(sprites.blue.bitmap, -w / 2, -h / 2, w, h);
+    }
     ctx.restore();
+    if (p.showHitboxes === "on") {
+      for (const car of vehicles.cars) box(car.x, car.y, g.trafficBox, "#ff67dc");
+      box(g.width / 2 + vehicles.player.x, g.playerY, g.playerBox, "#65ffef");
+    }
   }
   return { draw, resize };
 };

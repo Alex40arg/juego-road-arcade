@@ -1,4 +1,4 @@
-<!-- Version: v0.2.1 -->
+<!-- Version: v0.3 -->
 <!doctype html>
 <html lang="es-AR">
 <head>
@@ -13,6 +13,7 @@
   <script defer src="js/driving.js"></script>
   <script defer src="js/controls.js"></script>
   <script defer src="js/hud.js"></script>
+  <script defer src="js/collisions.js"></script>
   <script defer src="js/vehicles.js"></script>
   <script defer src="js/render.js"></script>
   <script defer src="js/storage.js"></script>
@@ -91,16 +92,20 @@
         <svg viewBox="0 0 42 40" aria-hidden="true"><path d="M6 3H17V37H6ZM25 3H36V37H25Z"/></svg>
         <span>Pausa</span>
       </button>
-      <button class="arcade menu" disabled title="Menú pendiente en v0.2.1">
+      <button class="arcade menu" disabled title="Menú pendiente en v0.3">
         <svg viewBox="0 0 44 40" aria-hidden="true"><path d="M1 20 22 1 32 10V5H36V14L43 20H39V39H27V24H17V39H5V20Z"/></svg>
         <span>Menú principal</span>
       </button>
     </aside>
     <canvas id="world" aria-label="La Pradera. Dirigí el auto azul con el dispositivo elegido en DEV."></canvas>
+    <div id="destroyed" hidden>
+      <strong role="alert">Vehículo destruido</strong>
+      <button id="restart">Reiniciar prueba</button>
+    </div>
   </main>
   <button id="toggle" aria-controls="dev" aria-expanded="false" title="Panel DEV (F2)" disabled>DEV <kbd>F2</kbd></button>
   <aside id="dev" hidden aria-label="Panel DEV">
-    <header><b>DEV</b> <span>Road Arcade · v0.2.1</span><button id="close" aria-label="Cerrar panel DEV">×</button></header>
+    <header><b>DEV</b> <span>Road Arcade · v0.3</span><button id="close" aria-label="Cerrar panel DEV">×</button></header>
     <div class="dev-body">
       <div class="active">Valores activos <strong id="source"></strong></div>
       <div class="actions">
@@ -122,6 +127,13 @@
         </div>
       </details>
       <div id="groups"></div>
+      <div id="impact-tools" hidden>
+        <output id="impact-info"></output>
+        <button id="repair">Reparar vehículo al 100%</button>
+        <button id="simulate-side">Simular impacto lateral</button>
+        <button id="simulate-rear">Simular impacto longitudinal</button>
+        <button id="restart-test">Reiniciar prueba</button>
+      </div>
     </div>
     <footer role="status" id="message">Los cambios se aplican en vivo, incluso en pausa.</footer>
   </aside>

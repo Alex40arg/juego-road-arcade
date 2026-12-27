@@ -1,4 +1,4 @@
-/* Version: v0.2.1 */
+/* Version: v0.3 */
 #toggle, #dev {
   position: fixed;
   top: 12px;
@@ -55,5 +55,8 @@
 .setting select { width: 100%; }
 #dev #pad-info { margin: 8px 0 14px; white-space: pre-line; overflow-wrap: anywhere; }
 #dev output { display: block; font-size: 13px; margin: -6px 0 12px; color: #41e4cf; }
+#impact-tools { padding-bottom: 10px; }
+#impact-tools button { width: 100%; margin-top: 5px; }
+#dev #impact-info { white-space: pre-line; margin: 10px 0 4px; line-height: 1.5; }
 #dev footer { border-top: 1px solid #354962; font-size: 13px; color: #abdbfc; }
 #dev footer.error { color: #ffac9a; }

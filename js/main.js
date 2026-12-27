@@ -1,4 +1,4 @@
-// Version: v0.2
+// Version: v0.3
 "use strict";
 
 (async function start() {
@@ -40,21 +40,47 @@
       else renderer.draw(state);
     }
 
+    function restart() {
+      state.vehicles = vehicles.create();
+      state.environment = environment.create(state.environment.tiles);
+      last = null;
+      apply(state.params);
+    }
+
+    function repair() {
+      state.vehicles.player.integrity = 100;
+      last = null;
+      apply(state.params);
+    }
+
+    function simulate(type) {
+      const v = state.vehicles;
+      const applied = Road.collisions.impact(v, state.params, state.layout, controls.input,
+        type, 0, -Math.sign(v.player.x) || 1);
+      if (applied) {
+        updateHud(v.player);
+        renderer.draw(state);
+      }
+      return applied;
+    }
+
     function frame(time) {
       const pad = controls.poll();
-      monitor(pad);
-      if (!state.paused && !document.hidden) {
+      if (!state.paused && !document.hidden && state.vehicles.player.integrity) {
         const dt = last === null ? 0 : Math.min(.25, (time - last) / 1000);
         last = time;
         const travel = vehicles.update(state.vehicles, state.params, state.layout, controls.input, dt);
         environment.update(state.environment, travel);
+        if (!state.vehicles.player.integrity) controls.clear();
         renderer.draw(state);
       }
+      monitor(pad);
       updateHud(state.vehicles.player);
       requestAnimationFrame(frame);
     }
 
     function togglePause() {
+      if (!state.vehicles.player.integrity) return;
       state.paused = !state.paused;
       controls.clear();
       last = null;
@@ -63,12 +89,12 @@
         "M9 3L37 20L9 37Z" : "M6 3H17V37H6ZM25 3H36V37H25Z");
     }
     pause.addEventListener("click", togglePause);
+    document.getElementById("restart").addEventListener("click", restart);
     window.addEventListener("resize", resize);
     vehicles.configure(state.vehicles, state.params, state.layout, controls.input);
-    const monitor = Road.dev(state, apply, controls.clear);
+    const monitor = Road.dev(state, apply, controls.clear, { simulate, repair, restart });
     updateHud(state.vehicles.player);
     resize();
-    pause.disabled = false;
     loading.hidden = true;
     requestAnimationFrame(frame);
   } catch (error) {

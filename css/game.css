@@ -1,4 +1,4 @@
-/* Version: v0.2 */
+/* Version: v0.3 */
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -21,6 +21,15 @@ button:disabled { cursor: default; }
   display: flex;
 }
 #world { height: 100%; flex: 1; min-width: 0; display: block; }
+#destroyed {
+  position: absolute; left: 60%; top: 45%; transform: translate(-50%, -50%);
+  background: #08131ff5; border: 2px solid #718ba4; border-radius: 12px;
+  padding: 28px 36px; text-align: center; font: italic 900 40px Arial,sans-serif;
+}
+#restart {
+  display: block; margin: 20px auto 0; padding: 12px 24px;
+  font-size: 28px; border: 1px solid #76dfff; border-radius: 6px; background: #174872;
+}
 #hud {
   flex: none;
   width: 20%;

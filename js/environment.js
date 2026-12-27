@@ -1,4 +1,4 @@
-// Version: v0.2
+// Version: v0.3
 "use strict";
 
 Road.environment = (() => {
@@ -92,7 +92,7 @@ Road.environment = (() => {
   const margin = 620;
   const period = Road.screen.height + 2 * margin;
 
-  function create() {
+  function create(tiles) {
     const random = Road.randomSequence(1739);
     const items = [];
     function add(side, type, x, y, size, threshold) {
@@ -117,7 +117,7 @@ Road.environment = (() => {
     }
     const order = { white: 0, gold: 0, stone: 1, bush: 2, oak: 3, ash: 3 };
     items.sort((a,b) => order[a.type] - order[b.type]);
-    const tiles = { grass: texture(true,random), asphalt: texture(false,random), gravel: gravel(random) };
+    tiles ??= { grass: texture(true,random), asphalt: texture(false,random), gravel: gravel(random) };
     return { tiles, items, offset: 0, distance: 0 };
   }
 

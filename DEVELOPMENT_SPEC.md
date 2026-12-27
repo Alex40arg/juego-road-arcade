@@ -1,5 +1,25 @@
 # Road Arcade · Especificación de desarrollo
 
+## v0.3 · Colisiones, daños e integridad del vehículo
+
+La base conserva los ajustes aprobados de v0.2.1 con los cinco cambios de `road_arcade_v0.2.1.json`. Centro a 85 %, crucero a 250 km/h, turbo a 300 km/h, freno a 0 km/h y sensibilidad del stick al 70 %. El dispositivo inicial es el mouse. Recuperar o importar conserva el dispositivo elegido en el documento.
+
+### Contacto y respuesta
+
+- En cada paso de 1/120 s comprobar el recorrido relativo entre jugador y tráfico antes del reciclaje. Rectángulos físicos centrados sin rotación, sombra ni extensión por efectos. Base de 85 % de ancho y 90 % de largo para ambos, ajustables por separado. Determinar la cara de entrada por geometría y movimiento, incluidos alcances desde atrás.
+- Un contacto nuevo puede producir un impacto lateral o longitudinal. Mantener la separación por la normal del contacto, con libertad de movimiento tangencial. Liberar el contacto al separarse, retirar el auto, desactivar las colisiones o reciclarlo. Los contactos iniciados durante la protección mantienen la separación física y no penalizan al vencer el plazo.
+- Daños de 5 y 15 puntos, respectivamente. Multiplicar por `1 + 0,5 × |diferencia en km/h| / 100`, redondear y limitar a 40 puntos y a la integridad restante. Quitar el 15 % o el 45 % de la velocidad actual. Rebote lateral de 20 px virtuales en 180 ms, sin mover al jugador fuera del área. Protección de 900 ms de simulación. La pausa congela los tiempos.
+- Integridad entre 100 y 0, con actualización del HUD al cambiar. Aplicar a crucero y turbo base el factor `1 − (100 − integridad) / 100 × intensidad` con intensidad inicial 0,5. Mantener la aceleración gradual y la prioridad del freno y del límite en terreno. Con integridad cero, detener la prueba e impedir la conducción. Mostrar un aviso provisional con reinicio.
+- Resaltado único decreciente de 180 ms al 35 %, desactivable e independiente del contacto. Limitar su frecuencia aun con protección nula.
+
+### DEV y compatibilidad
+
+**Colisiones y daños** incorpora Detección, Daños, Pérdida de velocidad y rebote, Feedback visual y Herramientas de prueba. Todos los valores anteriores son experimentales. Mostrar hitboxes en marcha y en pausa. La invulnerabilidad conserva la respuesta física. Las simulaciones comparten la aplicación de impactos con diferencia de velocidad cero. Informar cantidad, tipo, daño y velocidad perdida. Reparar restituye la integridad y el rendimiento. Reiniciar regenera jugador, tráfico, contactos, protección, contador y entorno conservando configuración y pausa.
+
+El esquema 4 incluye 64 parámetros de diseño. Migrar los esquemas 1, 2 y 3 en memoria con los valores nuevos de la base, sin reescritura automática de presets. No persistir el estado de partida. Se mantiene el inicio con la base y la recuperación manual.
+
+Siguen fuera de alcance los choques entre autos de tráfico o con la decoración, el consumo, las recompensas, los objetivos reales de etapa, la progresión, el menú definitivo, el audio y los efectos adicionales. Las versiones anteriores se conservan como antecedentes.
+
 ## v0.2.1 · Ajustes e independencia de los controles
 
 DEV mantiene tres dispositivos y cuatro subsecciones desplegables con límites laterales independientes. Mouse a 1500 px/s con seguimiento de 80 ms. Teclado a 1500 px/s con respuesta de 180 ms y desaceleración de 50 ms. Stick a 1500 px/s con sensibilidad al 100 % y zona muerta del 15 %. D-pad a 600 px/s con respuesta de 100 ms y desaceleración de 50 ms.

@@ -1,4 +1,4 @@
-// Version: v0.2.1
+// Version: v0.3
 "use strict";
 
 const test = require("node:test");
@@ -8,7 +8,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 // Los scripts clásicos también se pueden evaluar sin abrir el navegador.
-const files = ["config", "resources", "environment", "driving", "controls", "vehicles", "storage"];
+const files = ["config", "resources", "environment", "driving", "controls", "collisions", "vehicles", "storage"];
 const source = files.map(name => fs.readFileSync(path.join(__dirname, "../js", name + ".js"), "utf8"));
 const records = new Map();
 const sandbox = { localStorage: { getItem: k => records.get(k), setItem: (k, v) => records.set(k, v) } };
@@ -37,7 +37,7 @@ test("JSON completo, nombre y unidades. La base permanece inmutable", () => {
   const data = storage.encode(defaults, "Curva de prueba");
   const result = storage.decode(JSON.parse(JSON.stringify(data)));
   assert.equal(result.name, "Curva de prueba");
-  assert.equal(Object.keys(result.params).length, 44);
+  assert.equal(Object.keys(result.params).length, 64);
   assert.deepEqual(result.params, defaults);
   result.params.lanes = 1;
   assert.equal(defaults.lanes, 2);
@@ -60,8 +60,8 @@ test("Rechazo de configuraciones incompatibles o incompletas", () => {
     data => data.parameters.edge.unit = "%",
     data => delete data.parameters.gap,
     data => data.parameters.minSpeed.value = 200,
-    data => data.parameters.cruise.value = 260,
-    data => data.parameters.brakeSpeed.value = 240,
+    data => data.parameters.cruise.value = 310,
+    data => data.parameters.brakeSpeed.value = 260,
     data => data.presetName = "   "
   ]) {
     const data = storage.encode(defaults);
@@ -80,7 +80,7 @@ const legacy = { ...exported, schemaVersion: 1, prototypeVersion: "v0.1", parame
 
 test("Migración del archivo del usuario y coexistencia de esquemas sin reescribir presets", () => {
   const old = structuredClone(legacy);
-  assert.deepEqual(storage.decode(old).params, defaults);
+  assert.deepEqual({ ...storage.decode(old).params }, { ...defaults, playerY: 80 });
   old.parameters.road.value = 50;
   old.presetName = "Anterior";
   const { params, migrated } = storage.decode(old);
@@ -118,7 +118,7 @@ function scene(changes = {}, fps = 60) {
 }
 
 test("Arranque, crucero, turbo, freno prioritario, recuperación y distancias integradas", () => {
-  const { run, player, env } = scene();
+  const { run, player, env } = scene({ cruise: 210, turboMax: 250, brakeSpeed: 60 });
   close(player.speed, 0);
   run(1);
   close(player.speed, 70);
@@ -153,7 +153,7 @@ test("Arranque, crucero, turbo, freno prioritario, recuperación y distancias in
 
 test("Huella, histéresis en ambos bordes y penalización con turbo sostenido", () => {
   for (const side of [-1, 1]) {
-    const { run, player, g } = scene({ smoothing: 0 });
+    const { run, player, g } = scene({ smoothing: 0, cruise: 210, collisions: "off" });
     run(4);
     const edge = fraction => side * (g.roadAt(g.playerY).width / 2 + (fraction - .5) * g.player[0]);
     run(.5, { target: edge(.31) });
@@ -174,7 +174,7 @@ test("Huella, histéresis en ambos bordes y penalización con turbo sostenido", 
 });
 
 test("El tráfico usa la geometría en su altura y se recicla arriba y abajo fuera de la vista", () => {
-  const { run, v, g, player } = scene({ minSpeed: 150, maxSpeed: 150 });
+  const { run, v, g, player } = scene({ minSpeed: 150, maxSpeed: 150, cruise: 210, collisions: "off" });
   g.roadAt = y => ({ left: 400, right: 1000, lanes: [500 + y / 10, 800] });
   const car = v.cars[0];
   run(.1);
@@ -216,7 +216,7 @@ test("Suelo detenido y reciclaje de decoración", () => {
 
 test("Misma conducción, inclinación y tráfico durante 90 s a 24, 30, 60, 120 y 144 Hz", () => {
   function simulate(fps) {
-    const { run, v, env } = scene({ count: 8 }, fps);
+    const { run, v, env } = scene({ count: 8, collisions: "off" }, fps);
     run(3);
     run(1, { target: -450, turbo: true });
     run(.5, { target: 150 });
@@ -254,7 +254,8 @@ test("Gamepad simulado, sensibilidad, zona muerta, cruceta, gatillos y Start", (
   close(read().steer, 0);
   close(read({ deadzone: 0, sensitivity: 150 }).steer, .15);
   pad.axes[0] = -.575;
-  close(read().steer, -.5);
+  close(read().steer, -.35);
+  close(read({ sensitivity: 100 }).steer, -.5);
   for (const i of [6,7,9,15]) pad.buttons[i].value = 1;
   const input = read();
   assert(input.brake && input.turbo && input.start);
@@ -264,7 +265,7 @@ test("Gamepad simulado, sensibilidad, zona muerta, cruceta, gatillos y Start", (
 test("Los seis ritmos, el factor y los límites propios se pueden ajustar por separado", () => {
   const { run, player, env, v } = scene({ acceleration: 50, boost: 90, coast: 40,
     braking: 200, drag: 300, recovery: 100, scrollFactor: 4, minSpeed: 100, maxSpeed: 200,
-    cruise: 180, turboMax: 300, offroadMax: 30, brakeSpeed: 0, smoothing: 0 });
+    cruise: 180, turboMax: 300, offroadMax: 30, brakeSpeed: 0, smoothing: 0, collisions: "off" });
   close(v.cars[0].speed, 172);
   close(v.cars[1].speed, 124);
   run(1);
@@ -343,7 +344,7 @@ test("Cambiar de dispositivo, pausar, perder foco o desconectar no deja entradas
   assert(state.paused && !input.brake);
 });
 
-test("Esquema 2 del usuario, límites heredados y exportación de esquema 3", () => {
+test("Esquema 2 del usuario, límites heredados y exportación de esquema 4", () => {
   const old = structuredClone(exported);
   old.parameters.lateral.value = 920;
   const { params, from } = storage.decode(old);
@@ -357,8 +358,8 @@ test("Esquema 2 del usuario, límites heredados y exportación de esquema 3", ()
   params.padRelease = 70;
   params.keySpeed = 880;
   const data = storage.encode(params);
-  assert.equal(data.prototypeVersion, "v0.2.1");
-  assert.equal(data.schemaVersion, 3);
+  assert.equal(data.prototypeVersion, "v0.3");
+  assert.equal(data.schemaVersion, 4);
   assert.deepEqual(storage.decode(JSON.parse(JSON.stringify(data))).params, params);
   storage.save(params);
   assert.deepEqual(storage.load().params, params);
@@ -388,7 +389,7 @@ test("Cada límite actúa solo sobre su dirección, con inclinación relativa al
 
 test("D-pad gradual, inversión, prioridad sobre stick, retorno y pulsación breve", () => {
   const pad = { axes: [-1], buttons: Array.from({ length: 16 }, () => ({ value: 0 })) };
-  const { run, p, player, v } = scene({ device: "gamepad" }, 120);
+  const { run, p, player, v } = scene({ device: "gamepad", sensitivity: 100, collisions: "off" }, 120);
   const tick = n => run(n / 120, Road.controls.readPad(pad, p));
   pad.buttons[15].value = 1;
   tick(1);
@@ -418,4 +419,274 @@ test("D-pad gradual, inversión, prioridad sobre stick, retorno y pulsación bre
   tap.run(.5);
   close(tap.player.lateralSpeed, 0);
   assert(tap.player.x > 0 && tap.player.x < 25);
+});
+
+test("Base v0.3, esquema 3 real y conservación de presets con cuatro límites distintos", () => {
+  const old = JSON.parse(fs.readFileSync(path.join(__dirname, "../road_arcade_v0.2.1.json"), "utf8"));
+  const result = storage.decode(old);
+  assert.equal(result.from, 3);
+  assert.equal(result.params.device, "gamepad");
+  assert.equal(defaults.device, "mouse");
+  assert.deepEqual({ ...result.params, device: "mouse" }, { ...defaults });
+  old.parameters.keySpeed.value = 820;
+  old.parameters.stickSpeed.value = 1180;
+  old.presetName = "Mando";
+  const key = "road-arcade.presets.v1";
+  records.set(key, JSON.stringify([old]));
+  const list = storage.presets();
+  assert.deepEqual(["mouseSpeed","keySpeed","stickSpeed","padSpeed"].map(k => list[0].params[k]),
+    [1500, 820, 1180, 600]);
+  const custom = { ...defaults, sideDamage: 9, protection: 50, showHitboxes: "on", invulnerable: "on" };
+  storage.savePresets([...list, { name: "Prueba", params: custom }]);
+  assert.deepEqual(JSON.parse(records.get(key))[0], old);
+  assert.deepEqual({ ...storage.presets()[1].params }, custom);
+  storage.save({ ...custom, integrity: 34, speed: 12, hits: {} });
+  assert.deepEqual({ ...storage.load().params }, custom);
+});
+
+const neutral = { target: null, steer: 0, turbo: false, brake: false };
+function lane(changes = {}, fps = 120) {
+  const s = scene({ count: 1, lanes: 1, minSpeed: 150, maxSpeed: 150, ...changes }, fps);
+  s.car = s.v.cars[0];
+  s.w = (s.g.playerBox[0] + s.g.trafficBox[0]) / 2;
+  s.h = (s.g.playerBox[1] + s.g.trafficBox[1]) / 2;
+  s.simulate = (type, difference = 0) =>
+    Road.collisions.impact(s.v, s.p, s.g, neutral, type, difference, 1);
+  return s;
+}
+
+test("Barrido longitudinal en ambos sentidos a 400 km/h, 24 px/s por km/h y cajas mínimas", () => {
+  for (const ahead of [true, false]) {
+    const speed = ahead ? 0 : 400;
+    const s = lane({ cruise: 400, turboMax: 400, minSpeed: speed, maxSpeed: speed, scrollFactor: 24,
+      playerScale: 50, trafficScale: 50, playerBoxLength: 30, trafficBoxLength: 30 });
+    s.car.y = s.g.playerY + (ahead ? -40 : 40);
+    s.player.speed = ahead ? 400 : 0;
+    assert(2 * s.h < 80);
+    s.run(1/120, { brake: !ahead });
+    assert.equal(s.v.hits.last.type, "longitudinal");
+    close(s.v.hits.last.damage, 40);
+    close(s.v.hits.last.lost, ahead ? 180 : 0);
+    close(s.car.y, s.g.playerY + (ahead ? -s.h : s.h));
+    assert.equal(s.car.contact, ahead ? 2 : -2);
+  }
+});
+
+test("Cara de entrada en un cruce diagonal y cajas independientes sin sombra ni inclinación", () => {
+  for (const lateral of [true, false]) {
+    const s = lane({ mouseSpeed: 2400, smoothing: 0, minSpeed: 100, maxSpeed: 100, angle: 15 });
+    close(s.g.playerBox[0], 76 * .85);
+    close(s.g.trafficBox[1], 140.25 * .9);
+    s.player.speed = 250;
+    s.player.x = s.w + (lateral ? 15 : 5);
+    s.car.y = s.g.playerY - s.h - 5;
+    s.run(1/120, { target: 0 });
+    assert.equal(s.v.hits.last.type, lateral ? "lateral" : "longitudinal");
+    close(s.v.hits.last.damage, lateral ? 9 : 26);
+    close(s.v.hits.last.lost, lateral ? 37.5 : 112.5);
+  }
+  for (const key of ["playerBoxWidth","trafficBoxWidth","playerBoxLength","trafficBoxLength"]) {
+    const s = lane({ [key]: 30 });
+    s.v.tilt = 14;
+    s.player.x = key.endsWith("Width") ? s.w + 1 : 0;
+    s.car.y = s.g.playerY - (key.endsWith("Length") ? s.h + 1 : 0);
+    s.player.speed = 150;
+    s.run(1/120);
+    close(s.v.hits.count, 0);
+    s.p[key] = 90;
+    const g = layout(s.p);
+    vehicles.configure(s.v, s.p, g, neutral);
+    vehicles.update(s.v, s.p, g, neutral, 1/120);
+    close(s.v.hits.count, 1);
+  }
+});
+
+test("Roce sostenido, separación, reentrada protegida y posterior impacto válido", () => {
+  const s = lane({ cruise: 150, sideLoss: 0, performancePenalty: 0, bounce: 0, smoothing: 0 });
+  s.player.speed = 150;
+  s.player.x = s.w + 1;
+  s.car.y = s.g.playerY;
+  const press = { target: 0 }, leave = { target: 120 };
+  s.run(2, press);
+  close(s.player.x, s.w);
+  close(s.v.hits.count, 1);
+  close(s.player.integrity, 95);
+  s.run(.1, leave);
+  assert.equal(s.car.contact, 0);
+  s.run(.1, press);
+  close(s.v.hits.count, 2);
+  s.run(.1, leave);
+  s.run(2, press);
+  close(s.v.hits.count, 2);
+  close(s.player.x, s.w);
+  s.run(.1, leave);
+  s.run(.1, press);
+  close(s.v.hits.count, 3);
+  close(s.player.integrity, 85);
+});
+
+test("Protección por tiempo simulado, pausa, reciclaje y desactivación", () => {
+  const s = lane({ bounce: 0 });
+  assert(s.simulate("lateral"));
+  s.run(.5);
+  for (let i = 0; i < 1000; i++) vehicles.update(s.v, s.p, s.g, neutral, 0);
+  close(s.v.hits.elapsed, 500);
+  assert(!s.simulate("longitudinal"));
+  s.run(.4);
+  assert(s.simulate("longitudinal"));
+  s.car.contact = 1;
+  s.car.y = -s.g.traffic[1] - 35;
+  s.run(1/120);
+  assert(s.car.y > s.g.height);
+  close(s.car.contact, 0);
+  s.car.y = s.g.playerY;
+  s.p.collisions = "off";
+  vehicles.configure(s.v, s.p, s.g, neutral);
+  s.run(2);
+  close(s.car.contact, 0);
+  close(s.v.hits.count, 2);
+});
+
+test("Invulnerabilidad, pérdida de velocidad, recuperación y rebote gradual limitado", () => {
+  const s = lane({ invulnerable: "on", bounce: 36, bounceTime: 200, flash: "off" });
+  s.player.speed = 250;
+  s.car.y = s.g.playerY - s.h - 1;
+  s.run(1/120);
+  close(s.player.integrity, 100);
+  close(s.player.speed, 137.5);
+  close(s.player.x, 0);
+  close(s.v.hits.last.damage, 0);
+  assert.equal(s.v.hits.flashAge, Infinity);
+  s.run(.1);
+  close(s.player.x, 27);
+  close(s.player.speed, 144.5);
+  s.run(.1);
+  close(s.player.x, 36);
+  s.run(2, { target: 120 });
+  close(s.player.speed, 250);
+  s.player.x = (s.g.width - s.g.player[0]) / 2 - 3;
+  assert(s.simulate("lateral"));
+  s.run(.2);
+  close(s.player.x, (s.g.width - s.g.player[0]) / 2);
+});
+
+test("Rendimiento lineal sin acumulación, reparación y destrucción con turbo", () => {
+  const s = lane({ protection: 0, damageCap: 100, rearDamage: 50, sideDamage: 30, bounce: 0 });
+  s.car.y = 50;
+  s.player.speed = 250;
+  s.simulate("longitudinal");
+  close(s.player.cruise, 187.5);
+  close(s.player.turboMax, 225);
+  for (let i = 0; i < 100; i++) Road.driving.configure(s.player, s.p, s.g, neutral);
+  close(s.player.cruise, 187.5);
+  s.simulate("lateral");
+  close(s.player.cruise, 150);
+  close(s.player.turboMax, 180);
+  s.player.integrity = 100;
+  Road.driving.configure(s.player, s.p, s.g, neutral);
+  close(s.player.cruise, 250);
+  close(s.player.turboMax, 300);
+  s.run(.1, { turbo: true });
+  assert(s.player.turbo);
+  s.simulate("longitudinal", 400);
+  close(s.player.integrity, 0);
+  close(s.player.speed, 0);
+  const before = JSON.stringify([s.v, s.env]);
+  s.run(1, { turbo: true, target: 500 });
+  assert(!s.player.turbo && !s.simulate("lateral"));
+  assert.equal(JSON.stringify([s.v, s.env]), before);
+});
+
+test("Impactos y respuesta idénticos a 24, 30, 60, 120 y 144 Hz", () => {
+  const result = fps => {
+    const s = lane({ invulnerable: "on" }, fps);
+    s.run(5);
+    s.run(2, { target: -130 });
+    s.run(12, { target: 0, turbo: true });
+    assert(s.v.hits.count > 1);
+    return [s.v.hits.count, s.player.x, s.player.speed, s.car.y, s.v.hits.elapsed, s.env.distance];
+  };
+  const expected = result(60);
+  for (const fps of [24,30,120,144]) result(fps).forEach((n, i) => close(n, expected[i]));
+});
+
+test("Un cruce diagonal que sale de un eje antes de entrar en el otro no penaliza", () => {
+  const s = lane({ smoothing: 0, mouseSpeed: 2400, minSpeed: 100, maxSpeed: 100 });
+  s.player.speed = 250;
+  s.player.x = s.w + 15;
+  s.car.y = s.g.playerY + s.h - 5;
+  s.run(1/120, { target: 0 });
+  close(s.v.hits.count, 0);
+  close(s.car.contact, 0);
+});
+
+test("Contacto longitudinal continuo sin protección y sin bloqueo de la dirección", () => {
+  const s = lane({ minSpeed: 0, maxSpeed: 0, bounce: 0, protection: 0, smoothing: 0 });
+  s.player.speed = 250;
+  s.car.y = s.g.playerY - s.h - 1;
+  s.run(3);
+  close(s.v.hits.count, 1);
+  close(s.car.y, s.g.playerY - s.h);
+  s.run(.2, { target: -150 });
+  close(s.player.x, -150);
+  close(s.car.contact, 0);
+  assert(s.car.y > s.g.playerY);
+});
+
+test("Ciclo principal, simulación DEV, pausa, reparación y reinicio completo con la configuración activa", async () => {
+  const element = Object.assign(new EventTarget(), {
+    style: {}, classList: { toggle() {} }, querySelector: () => ({ setAttribute() {} })
+  });
+  const elements = { pause: new EventTarget(), restart: new EventTarget() };
+  elements.pause.querySelector = element.querySelector;
+  let frame, state, apply, tools;
+  const context = {
+    window: new EventTarget(), document: { getElementById: id => elements[id] || element },
+    innerWidth: 1366, innerHeight: 768, requestAnimationFrame: callback => { frame = callback; },
+    console: { error(error) { throw error; } }
+  };
+  const app = vm.runInNewContext([...source, "Road"].join("\n"), context);
+  const tiles = {};
+  const makeEnvironment = app.environment.create;
+  app.environment.create = previous => makeEnvironment(previous || tiles);
+  app.resources.load = async () => ({});
+  app.controls.bind = () => ({ input: neutral, poll() {}, clear() {} });
+  app.renderer = () => ({ resize() {}, draw() {} });
+  app.hud = () => () => {};
+  app.dev = (s, set, clear, actions) => {
+    state = s;
+    apply = set;
+    tools = actions;
+    return () => {};
+  };
+  await vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../js/main.js"), "utf8"), context);
+  const params = { ...defaults, sideDamage: 24, damageCap: 100, rearDamage: 100, count: 3 };
+  apply(params);
+  const snapshot = () => JSON.stringify([state.vehicles, state.environment]);
+  const initial = snapshot();
+  frame(0);
+  frame(250);
+  assert(state.environment.distance > 0);
+  elements.pause.dispatchEvent(new Event("click"));
+  assert(tools.simulate("lateral"));
+  close(state.vehicles.player.integrity, 76);
+  const paused = snapshot();
+  frame(3000);
+  frame(9000);
+  assert.equal(snapshot(), paused);
+  assert(!tools.simulate("longitudinal"));
+  tools.repair();
+  close(state.vehicles.player.integrity, 100);
+  close(state.vehicles.player.cruise, 250);
+  close(state.vehicles.hits.count, 1);
+  state.vehicles.cars[0].contact = 2;
+  state.vehicles.player.x = 33;
+  tools.restart();
+  assert(state.paused && state.params === params && state.environment.tiles === tiles);
+  assert.equal(snapshot(), initial);
+  assert(tools.simulate("longitudinal"));
+  close(state.vehicles.player.integrity, 0);
+  elements.restart.dispatchEvent(new Event("click"));
+  assert.equal(snapshot(), initial);
+  assert.deepEqual(params, { ...defaults, sideDamage: 24, damageCap: 100, rearDamage: 100, count: 3 });
 });
